@@ -1,0 +1,9 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.env
+.env.*
+yolov8l.pt
+yolov8m.pt
