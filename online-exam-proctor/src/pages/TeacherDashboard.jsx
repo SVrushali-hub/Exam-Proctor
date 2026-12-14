@@ -113,7 +113,7 @@ function TeacherDashboard() {
       {classes.length === 0 ? (
         <div className="empty-state">
           <h3>No classes yet</h3>
-          <p>Click â€œCreate Classâ€ to get started</p>
+          <p>Click “Create Class” to get started</p>
         </div>
       ) : (
         <div className="dashboard-grid">
@@ -121,7 +121,7 @@ function TeacherDashboard() {
             <ClassCard
   key={cls._id}
   title={cls.title}
-  subject={cls.subject}   // âœ… NOW WORKS
+  subject={cls.subject}   // ✅ NOW WORKS
   code={cls.code}
   studentsCount={cls.students?.length || 0}
   onDelete={() => handleDeleteClass(cls._id)}

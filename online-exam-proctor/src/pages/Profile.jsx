@@ -86,7 +86,7 @@ function Profile() {
   const handleSave = async () => {
   const token = localStorage.getItem("token");
 
-  // ðŸ‘‡ REMOVE large fields before sending
+  // 👇 REMOVE large fields before sending
   const { profilePic, role, ...safeData } = formData;
 
   try {

@@ -64,7 +64,7 @@ function ExamResults() {
         <table className="results-table">
           <thead>
             <tr>
-              <th>Rank</th> {/* âœ… ADD */}
+              <th>Rank</th> {/* ✅ ADD */}
               <th>Student</th>
               <th>Score</th>
               <th>Status</th>
@@ -106,7 +106,7 @@ const isSuspicious = r.violations > 3;
 
       <tr key={r._id}>
 
-        {/* âœ… RANK */}
+        {/* ✅ RANK */}
         <td>{index + 1}</td>
 
         <td>
@@ -132,7 +132,7 @@ const isSuspicious = r.violations > 3;
         <td>
           {r.violations > 2 ? (
             <span className="violation-high">
-              {r.violations} âš 
+              {r.violations} ⚠
             </span>
           ) : (
             <span className="violation-normal">

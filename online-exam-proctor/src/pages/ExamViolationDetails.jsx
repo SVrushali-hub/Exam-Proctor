@@ -62,7 +62,7 @@ function ExamViolationDetails() {
 
   return (
     <div className="violation-page">
-      <h2>ðŸš¨ Exam Violations</h2>
+      <h2>{"\u{1F6A8}"} Exam Violations</h2>
 
       {logs.length === 0 ? (
         <p>No violations found for this exam.</p>
@@ -83,20 +83,20 @@ function ExamViolationDetails() {
             )}
 
             <div className="info">
-              <p>ðŸ•’ {new Date(log.submittedAt || log.timestamp || log.createdAt).toLocaleString()}</p>
-              <p>ðŸ‘¤ {log.studentName || "Student"}</p>
-              <p>ðŸ‘¥ Faces: {log.num_faces || 0}</p>
-              <p>ðŸ· {log.type || "None"}</p>
+              <p>🕒 {new Date(log.submittedAt || log.timestamp || log.createdAt).toLocaleString()}</p>
+              <p>👤 {log.studentName || "Student"}</p>
+              <p>👥 Faces: {log.num_faces || 0}</p>
+              <p>🏷 {log.type || "None"}</p>
               <p>Status: {log.status}</p>
 
               {log.violations?.length > 0 ? (
                 <div>
                   {log.violations.map((v, idx) => (
-                    <p key={idx} className="violation-text">âš  {v}</p>
+                    <p key={idx} className="violation-text">⚠ {v}</p>
                   ))}
                 </div>
               ) : (
-                <p className="safe">âœ… No violation</p>
+                <p className="safe">✅ No violation</p>
               )}
 
               {log.teacherRemark && (

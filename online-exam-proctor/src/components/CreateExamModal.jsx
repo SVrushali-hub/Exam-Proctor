@@ -7,7 +7,7 @@ function CreateExamModal({ code, onClose, onCreated }) {
   const [duration, setDuration] = useState(30);
   const [headerImage, setHeaderImage] = useState(null);
 
-  // ðŸ”¥ AI STATES
+  // 🔥 AI STATES
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
@@ -130,7 +130,7 @@ function CreateExamModal({ code, onClose, onCreated }) {
     }
   }, [examType]);
 
-  // ðŸ”¥ AI GENERATE
+  // 🔥 AI GENERATE
   const generateAIExam = async () => {
     try {
       if (!title || !subject || !topic) {
@@ -181,7 +181,7 @@ function CreateExamModal({ code, onClose, onCreated }) {
         <div className="modal-header">
           <h2>Create Exam</h2>
           <button className="close-btn" onClick={onClose}>
-            âœ•
+            ✕
           </button>
         </div>
 

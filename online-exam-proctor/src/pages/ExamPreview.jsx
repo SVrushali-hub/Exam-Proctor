@@ -230,7 +230,7 @@ function ExamPreview() {
                     {String.fromCharCode(65 + i)}. {opt}
 
                     {q.correctAnswer === i && (
-                      <span className="correct"> âœ“</span>
+                      <span className="correct"> ✓</span>
                     )}
 
                   </li>

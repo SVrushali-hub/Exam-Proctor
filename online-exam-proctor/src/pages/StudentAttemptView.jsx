@@ -89,7 +89,7 @@ function StudentAttemptView() {
                   <div className={
                     isCorrect ? "correct-text" : "wrong-text"
                   }>
-                    {isCorrect ? "âœ” Correct" : "âœ– Wrong"}
+                    {isCorrect ? "✔ Correct" : "✖ Wrong"}
                   </div>
                 </>
               )}

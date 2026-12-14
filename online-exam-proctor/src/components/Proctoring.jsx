@@ -7,7 +7,7 @@ export default function Proctoring({ examId, onViolation }) {
   const webcamRef = useRef(null);
   const canvasRef = useRef(null);
 
-  // ðŸ”¥ optimized interval (less lag)
+  // 🔥 optimized interval (less lag)
   useEffect(() => {
     const interval = setInterval(sendFrame, 1500); // slower = smoother
     return () => clearInterval(interval);
@@ -27,7 +27,7 @@ export default function Proctoring({ examId, onViolation }) {
         `${API_URL}/api/proctor/frame`,
         {
           examId,
-          image: screenshot // âœ… full base64
+          image: screenshot // ✅ full base64
         }
       );
 
@@ -44,7 +44,7 @@ export default function Proctoring({ examId, onViolation }) {
 
       ctx.clearRect(0, 0, width, height);
 
-      // âœ… draw boxes
+      // ✅ draw boxes
       data.boxes?.forEach((b) => {
         const [x1, y1, x2, y2] = b.box;
 
@@ -57,7 +57,7 @@ export default function Proctoring({ examId, onViolation }) {
         ctx.fillText(b.label, x1, y1 - 5);
       });
 
-      // âœ… violation callback
+      // ✅ violation callback
       if (data.violation) {
         onViolation?.();
       }

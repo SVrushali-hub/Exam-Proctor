@@ -38,12 +38,12 @@ function AttemptView() {
 
   const isDescriptive = exam?.type === "descriptive";
 
-  // âœ… Total allowed marks
+  // ✅ Total allowed marks
   const totalAllowedMarks = exam
     ? exam.questions.reduce((sum, q) => sum + Number(q.marks || 0), 0)
     : 0;
 
-  // âœ… Current total entered
+  // ✅ Current total entered
   const totalGivenMarks = Object.values(marks).reduce(
     (sum, m) => sum + Number(m || 0),
     0
@@ -104,7 +104,7 @@ const handleMarksChange = (qIndex, value) => {
     try {
 
       const token = localStorage.getItem("token");
-      console.log("TOKEN:", token); // ðŸ” DEBUG
+      console.log("TOKEN:", token); // 🔍 DEBUG
 
       const res = await fetch(
         `${API_URL}/api/exams/grade`,
@@ -126,7 +126,7 @@ const handleMarksChange = (qIndex, value) => {
 
       if (!res.ok) {
 
-        // âœ… Password required flow
+        // ✅ Password required flow
        if (res.status === 403 && data?.message?.includes("Password")) {
           setShowPassword(true);
           setLoading(false);
@@ -141,14 +141,14 @@ const handleMarksChange = (qIndex, value) => {
         return;
       }
 
-      alert("Marks saved successfully âœ…");
+      alert("Marks saved successfully ✅");
 
       setShowPassword(false);
       setPassword("");
       setMarks({});
       setLoading(false);
 
-      // ðŸ”„ Refresh updated data
+      // 🔄 Refresh updated data
       fetchAttempt();
 
     } catch (err) {
@@ -175,7 +175,7 @@ const handleMarksChange = (qIndex, value) => {
 
       <hr />
 
-      {/* âœ… TOTAL DISPLAY */}
+      {/* ✅ TOTAL DISPLAY */}
       {isDescriptive && (
         <div className="total-marks">
           <b>Total:</b> {totalGivenMarks} / {totalAllowedMarks}
@@ -199,7 +199,7 @@ const handleMarksChange = (qIndex, value) => {
               {attempt.answers[index] || "No answer"}
             </div>
 
-            {/* âœ… Only show grading for descriptive */}
+            {/* ✅ Only show grading for descriptive */}
             {isDescriptive && (
               <div className="grading">
                 <label>Marks Given</label>
@@ -234,7 +234,7 @@ const handleMarksChange = (qIndex, value) => {
 
       </div>
 
-      {/* âœ… Save only for descriptive */}
+      {/* ✅ Save only for descriptive */}
       {isDescriptive && (
         <button className="save-btn" onClick={saveMarks}>
           {loading ? "Saving..." : "Save Marks"}

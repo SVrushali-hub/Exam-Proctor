@@ -45,7 +45,7 @@ function Classwork() {
             </p>
 
             <p className={submitted ? "submitted" : "pending"}>
-              {submitted ? "âœ… Submitted" : "â³ Pending"}
+              {submitted ? "✅ Submitted" : "⏳ Pending"}
             </p>
 
             {!submitted && (

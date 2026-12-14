@@ -33,7 +33,7 @@ function StudentViolations() {
 
   return (
     <div className="violation-page">
-      <h2>ðŸš¨ Violation Actions</h2>
+      <h2>🚨 Violation Actions</h2>
 
       {logs.length === 0 ? (
         <p>No violation actions found.</p>
@@ -54,13 +54,13 @@ function StudentViolations() {
             )}
 
             <div className="info">
-              <p>ðŸ•’ {new Date(log.actionTakenAt || log.createdAt).toLocaleString()}</p>
-              <p>ðŸ· Type: {log.type || "Violation"}</p>
+              <p>🕒 {new Date(log.actionTakenAt || log.createdAt).toLocaleString()}</p>
+              <p>🏷 Type: {log.type || "Violation"}</p>
 
               {log.violations?.length > 0 && (
                 <div>
                   {log.violations.map((v, idx) => (
-                    <p key={idx} className="violation-text">âš  {v}</p>
+                    <p key={idx} className="violation-text">⚠ {v}</p>
                   ))}
                 </div>
               )}

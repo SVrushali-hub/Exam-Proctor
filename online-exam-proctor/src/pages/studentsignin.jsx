@@ -31,7 +31,7 @@ const StudentSignin = () => {
         body: JSON.stringify({
           email: form.email,
           password: form.password,
-          role: "student", // ðŸ”¥ IMPORTANT
+          role: "student", // 🔥 IMPORTANT
         }),
       });
 
@@ -43,12 +43,12 @@ const StudentSignin = () => {
         return;
       }
 
-      // âœ… Save token
+      // ✅ Save token
       localStorage.setItem("token", data.token);
       localStorage.setItem("role", "student");
       localStorage.setItem("userId", data.user.id); 
 
-      // âœ… Redirect
+      // ✅ Redirect
       navigate("/studentdashboard");
     } catch (error) {
       alert("Server error. Try again later.");
@@ -112,7 +112,7 @@ const StudentSignin = () => {
         </p>
 
         <div className="signin-footer">
-          Â© 2026 ML Proctored Examination System
+          © 2026 ML Proctored Examination System
         </div>
       </div>
     </div>

@@ -37,7 +37,7 @@ function Stream({ user, code }) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`   // â­ send token
+          Authorization: `Bearer ${token}`   // ⭐ send token
         },
         body: JSON.stringify({
           text

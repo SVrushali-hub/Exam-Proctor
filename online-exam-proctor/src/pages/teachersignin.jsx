@@ -116,7 +116,7 @@ navigate("/teacherdashboard");
         </p>
         
         <div className="signin-footer">
-          Â© 2026 ML Proctored Examination System
+          © 2026 ML Proctored Examination System
         </div>
       </div>
     </div>

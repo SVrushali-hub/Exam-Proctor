@@ -13,20 +13,20 @@ function StudentDashboard() {
 
   const navigate = useNavigate();
 
-  // ðŸ”’ Auth Guard
+  // 🔒 Auth Guard
   useEffect(() => {
     if (!localStorage.getItem("token")) {
       navigate("/", { replace: true });
     }
   }, [navigate]);
 
-  // ðŸ” Logout
+  // 🔐 Logout
   const handleLogout = () => {
     localStorage.clear();
     navigate("/");
   };
 
-  // ðŸ“¥ Fetch joined classes
+  // 📥 Fetch joined classes
   useEffect(() => {
     const fetchClasses = async () => {
       try {
@@ -107,7 +107,7 @@ function StudentDashboard() {
             <ClassCard
   key={cls._id}
   title={cls.title}
-  subject={cls.subject}   // âœ… NOW WORKS
+  subject={cls.subject}   // ✅ NOW WORKS
   code={cls.code}
   studentsCount={cls.studentsCount}
   onDelete={null} // no delete for students

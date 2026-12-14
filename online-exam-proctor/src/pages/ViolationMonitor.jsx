@@ -34,7 +34,7 @@ function ViolationMonitor({ classCode }) {
 
   return (
     <div className="violation-page">
-      <h2>ðŸš¨ Exam Violation Folders</h2>
+      <h2>{"\u{1F6A8}"} Exam Violation Folders</h2>
 
       {examGroups.length === 0 ? (
         <p>No submitted exam violations found.</p>

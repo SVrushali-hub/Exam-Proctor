@@ -31,7 +31,7 @@ function JoinClassModal({ onClose, onJoin }) {
         return;
       }
 
-      // âœ… Send real class data to dashboard
+      // ✅ Send real class data to dashboard
       onJoin(data.class);
       onClose();
     } catch (err) {
