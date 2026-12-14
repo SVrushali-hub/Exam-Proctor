@@ -14,7 +14,7 @@ function Home() {
       <main className="home-container">
         {/* HERO */}
         <section className="hero">
-          <h1>ML-Based Online Exam Proctoring System</h1>
+          <h1>AI-Powered Online Exam Proctoring System</h1>
           <p>
             Conduct secure, fair, and scalable online examinations using
             real-time ML based monitoring and intelligent behavior analysis.
