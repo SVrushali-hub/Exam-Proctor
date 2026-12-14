@@ -93,20 +93,26 @@ function CreateExamModal({ code, onClose, onCreated }) {
         formData.append("headerImage", headerImage);
       }
 
-      const res = await fetch(`${API_URL}/api/exams/create`, {
-        method: "POST",
-        body: formData,
-      });
+      const token = localStorage.getItem("token");
+
+const res = await fetch(`${API_URL}/api/exams/create`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+  body: formData,
+});
 
       if (!res.ok) {
-        throw new Error("Failed to create exam");
-      }
+  const data = await res.json();
+  throw new Error(data.message || "Failed to create exam");
+}
 
       onCreated();
       onClose();
     } catch (err) {
       console.log(err);
-      alert("Failed to create exam");
+      alert(err.message);
     }
   };
 
@@ -190,7 +196,7 @@ function CreateExamModal({ code, onClose, onCreated }) {
             <label>Upload University Header</label>
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               onChange={(e) => setHeaderImage(e.target.files[0])}
             />
           </div>

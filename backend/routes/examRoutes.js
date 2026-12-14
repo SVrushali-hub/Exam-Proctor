@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-
+const cloudinary = require("../config/cloudinary");
 const Exam = require("../models/Exam");
 const ExamAttempt = require("../models/ExamAttempt");
 const upload = require("../middleware/upload");
@@ -9,30 +9,64 @@ const Teacher = require("../models/Teacher");
 const { protect } = require("../middleware/authMiddleware");
 const { markViolationsSubmitted } = require("../controllers/violationController");
 
+
 /* =============================
    Create Exam
 ============================= */
 
 router.post(
   "/create",
+  protect,
+
+  (req, res, next) => {
+    if (req.user.role !== "teacher") {
+      return res.status(403).json({
+        message: "Only teachers can create exams"
+      });
+    }
+    next();
+  },
+
   upload.single("headerImage"),
+
   async (req, res) => {
-
     try {
-
       const { title, classCode, type, duration } = req.body;
 
-      /* parse questions from FormData */
-      const questions = JSON.parse(req.body.questions || "[]");
+      const questions = JSON.parse(
+        req.body.questions || "[]"
+      );
+
+      let headerImage = null;
+
+      if (req.file) {
+        const result = await new Promise((resolve, reject) => {
+          const stream = cloudinary.uploader.upload_stream(
+            {
+              folder: "exam-proctor/university-headers",
+              resource_type: "image"
+            },
+            (error, result) => {
+              if (error) {
+                reject(error);
+              } else {
+                resolve(result);
+              }
+            }
+          );
+
+          stream.end(req.file.buffer);
+        });
+
+        headerImage = result.secure_url;
+      }
 
       const exam = new Exam({
         title,
         classCode,
         type,
         duration,
-        headerImage: req.file
-          ? `/uploads/${req.file.filename}`
-          : null,
+        headerImage,
         questions
       });
 
@@ -41,14 +75,50 @@ router.post(
       res.json(exam);
 
     } catch (error) {
-
       console.error("Create exam error:", error);
-      res.status(500).json({ message: error.message });
 
+      res.status(500).json({
+        message: "Failed to create exam"
+      });
     }
-
   }
 );
+// router.post(
+//   "/create",
+//   upload.single("headerImage"),
+//   async (req, res) => {
+
+//     try {
+
+//       const { title, classCode, type, duration } = req.body;
+
+//       /* parse questions from FormData */
+//       const questions = JSON.parse(req.body.questions || "[]");
+
+//       const exam = new Exam({
+//         title,
+//         classCode,
+//         type,
+//         duration,
+//         headerImage: req.file
+//           ? `/uploads/${req.file.filename}`
+//           : null,
+//         questions
+//       });
+
+//       await exam.save();
+
+//       res.json(exam);
+
+//     } catch (error) {
+
+//       console.error("Create exam error:", error);
+//       res.status(500).json({ message: error.message });
+
+//     }
+
+//   }
+// );
 
 
 /* =============================

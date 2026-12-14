@@ -49,6 +49,11 @@ function ExamPreview() {
 
   if (loading) return <p>Loading exam...</p>;
   if (!exam) return <p>Exam not found</p>;
+  const headerImageUrl = exam.headerImage
+  ? /^https?:\/\//i.test(exam.headerImage)
+    ? exam.headerImage
+    : `${API_URL}/${exam.headerImage.replace(/^\/+/, "")}`
+  : null;
 
   const totalMarks =
     exam.questions?.reduce((sum, q) => sum + (q.marks || 0), 0) || 0;
@@ -59,23 +64,52 @@ function ExamPreview() {
 
   let y = 20;
 
-  /* ======================
-     LOAD HEADER IMAGE
-  ====================== */
+  // /* ======================
+  //    LOAD HEADER IMAGE
+  // ====================== */
 
-  if (exam.headerImage) {
+  // if (exam.headerImage) {
 
-    const imgUrl = `${API_URL}${exam.headerImage}`;
+  //   const imgUrl = `${API_URL}${exam.headerImage}`;
 
+  //   const img = new Image();
+  //   img.crossOrigin = "Anonymous";
+  //   img.src = imgUrl;
+
+  //   await new Promise((resolve) => {
+  //     img.onload = resolve;
+  //   });
+
+  //   const canvas = document.createElement("canvas");
+  //   canvas.width = img.width;
+  //   canvas.height = img.height;
+
+  //   const ctx = canvas.getContext("2d");
+  //   ctx.drawImage(img, 0, 0);
+
+  //   const imgData = canvas.toDataURL("image/png");
+
+  //   doc.addImage(imgData, "PNG", 50, y, 110, 30);
+
+  //   y += 40;
+  // }
+/* ======================
+   LOAD HEADER IMAGE
+====================== */
+
+if (headerImageUrl) {
+  try {
     const img = new Image();
     img.crossOrigin = "Anonymous";
-    img.src = imgUrl;
 
-    await new Promise((resolve) => {
+    await new Promise((resolve, reject) => {
       img.onload = resolve;
+      img.onerror = reject;
+      img.src = headerImageUrl;
     });
 
     const canvas = document.createElement("canvas");
+
     canvas.width = img.width;
     canvas.height = img.height;
 
@@ -87,8 +121,11 @@ function ExamPreview() {
     doc.addImage(imgData, "PNG", 50, y, 110, 30);
 
     y += 40;
-  }
 
+  } catch (err) {
+    console.error("University header loading failed:", err);
+  }
+}
   /* ======================
      TITLE
   ====================== */
@@ -171,9 +208,13 @@ function ExamPreview() {
         <div className="paper-header">
 
           <img
-            src={`${API_URL}${exam.headerImage}`}
-            alt="University Header"
-          />
+  src={headerImageUrl}
+  alt="University Header"
+  onError={(e) => {
+    console.error("Header image failed:", headerImageUrl);
+    e.currentTarget.style.display = "none";
+  }}
+/>
 
         </div>
 
