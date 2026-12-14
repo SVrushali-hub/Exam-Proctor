@@ -1,4 +1,4 @@
-﻿import { API_URL } from "../config";
+import { API_URL } from "../config";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "../styles/Signup.css";
@@ -132,7 +132,7 @@ const handleSubmit = async (e) => {
           className="toggle-password"
           onClick={() => setShowPassword(!showPassword)}
         >
-          {showPassword ? "ðŸ™ˆ" : "ðŸ‘ï¸"}
+          {showPassword ? "\u{1F648}" : "\u{1F441}"}
         </span>
       </div>
 
