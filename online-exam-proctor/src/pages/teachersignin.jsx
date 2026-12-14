@@ -64,7 +64,7 @@ navigate("/teacherdashboard");
     <div className="signin-page">
       <div className="signin-card">
         <div className="signin-header">
-          <h1>ML Exam Proctor</h1>
+          <h1>AI-Powered Online Exam Proctor</h1>
           <p>Teacher Sign In</p>
         </div>
 

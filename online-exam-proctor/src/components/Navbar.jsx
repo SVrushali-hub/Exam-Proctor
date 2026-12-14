@@ -6,7 +6,7 @@ function Navbar() {
     <header className="navbar-wrapper">
       <nav className="navbar">
         <div className="navbar-left">
-          <span className="logo">ML Exam Proctor</span>
+          <span className="logo">AI-Powered Online Exam Proctor</span>
         </div>
 
         <div className="navbar-right">
