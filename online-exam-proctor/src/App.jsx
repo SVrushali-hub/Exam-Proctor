@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Signup from "./pages/Signup";
-import StudentSignin from "./pages/StudentSignin";
-import TeacherSignin from "./pages/TeacherSignin";
+import StudentSignin from "./pages/studentsignin";
+import TeacherSignin from "./pages/teachersignin";
 import Home from "./pages/Home";
 import StudentDashboard from "./pages/StudentDashboard";
 import TeacherDashboard from "./pages/TeacherDashboard";
