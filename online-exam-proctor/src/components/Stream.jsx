@@ -93,21 +93,35 @@ function Stream({ user, code }) {
             <p>{post.content}</p>
 
             {/* Files */}
-            {post.files?.length > 0 && (
-              <div className="post-files">
-                {post.files.map((file, idx) => (
-                  <a
-                    key={idx}
-                    href={`${API_URL}/uploads/${file}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Download File
-                  </a>
-                ))}
-              </div>
-            )}
+{post.files?.length > 0 && (
+  <div className="post-files">
 
+    {post.files.map((file, idx) => {
+
+      const fileUrl = /^https?:\/\//i.test(file)
+        ? file
+        : `${API_URL}/uploads/${file}`;
+
+      const filename = file
+        .split("/")
+        .pop()
+        .replace(/^\d+-/, "");
+
+      return (
+        <a
+          key={idx}
+          href={fileUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {"\u{1F4CE}"} {filename}
+        </a>
+      );
+
+    })}
+
+  </div>
+)}
             {/* Comments */}
             <div className="comments">
 

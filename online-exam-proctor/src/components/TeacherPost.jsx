@@ -27,13 +27,21 @@ function TeacherPost({ classCode, refresh }) {
 
     try {
 
-      await fetch(`${API_URL}/api/stream`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`
-        },
-        body: formData,
-      });
+      const res = await fetch(`${API_URL}/api/stream`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${token}`
+  },
+  body: formData,
+});
+
+if (!res.ok) {
+  const data = await res.json().catch(() => ({}));
+
+  throw new Error(
+    data.message || "Failed to publish announcement"
+  );
+}
 
       setTitle("");
       setContent("");
@@ -42,8 +50,9 @@ function TeacherPost({ classCode, refresh }) {
       refresh();
 
     } catch (err) {
-      console.error(err);
-    }
+  console.error(err);
+  alert(err.message);
+}
   };
 
   return (
