@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException
+import os
+import secrets
 import base64
 import numpy as np
 import cv2
@@ -10,6 +12,12 @@ from movement_analyzer import MovementAnalyzer
 from eye_gaze import EyeGaze
 
 app = FastAPI()
+
+ML_API_KEY = os.getenv("ML_API_KEY")
+
+@app.get("/")
+def health_check():
+    return {"status": "ML server is running"}
 
 detector = FaceDetector()
 pose = HeadPose()
@@ -42,7 +50,25 @@ def face_too_far(faces, frame):
 # Main detection endpoint
 # -----------------------------
 @app.post("/detect")
-async def detect(data: dict):
+async def detect(
+    data: dict,
+    x_api_key: str = Header(default="")
+):
+
+    if not ML_API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="ML API key not configured"
+        )
+
+    if not secrets.compare_digest(
+        x_api_key.encode("utf-8"),
+        ML_API_KEY.encode("utf-8")
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized access"
+        )
 
     try:
         image = data["image"]

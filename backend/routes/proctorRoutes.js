@@ -15,17 +15,26 @@ router.post("/frame", async (req, res) => {
 //   { image }
 // );
 //     const result = ml.data;
-const ml = await axios.post(
-  `${process.env.ML_URL || "http://localhost:8000"}/detect`,
-  { image },
-  { timeout: 60000 }
-);
+    if (!process.env.ML_API_KEY) {
+      throw new Error("ML_API_KEY is not configured");
+    }
 
-const result = ml.data;
+    const ml = await axios.post(
+      `${process.env.ML_URL || "http://localhost:8000"}/detect`,
+      { image },
+      {
+        timeout: 60000,
+        headers: {
+          "x-api-key": process.env.ML_API_KEY
+        }
+      }
+    );
 
-if (result.error) {
-  throw new Error(result.error);
-}
+    const result = ml.data;
+
+    if (result.error) {
+      throw new Error(result.error);
+    }
     console.log("ML response:", result);
 
     if (result.violation) {

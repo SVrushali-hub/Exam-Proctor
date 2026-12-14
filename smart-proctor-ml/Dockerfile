@@ -24,6 +24,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-EXPOSE 7860
+# EXPOSE 7860
 
-CMD ["python", "-m", "uvicorn", "ml_server:app", "--host", "0.0.0.0", "--port", "7860"]
+# CMD ["python", "-m", "uvicorn", "ml_server:app", "--host", "0.0.0.0", "--port", "7860"]
+EXPOSE 10000
+CMD ["sh", "-c", "python -m uvicorn ml_server:app --host 0.0.0.0 --port ${PORT:-10000}"]
