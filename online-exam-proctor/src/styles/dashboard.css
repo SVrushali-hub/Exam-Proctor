@@ -1,11 +1,19 @@
+
 /* =========================
    DASHBOARD LAYOUT
 ========================= */
 .dashboard-container {
   display: flex;
+  width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   background: #f1f3f4;
   font-family: "Roboto", Arial, sans-serif;
+}
+
+.dashboard-container,
+.dashboard-container * {
+  box-sizing: border-box;
 }
 
 /* =========================
@@ -13,9 +21,16 @@
 ========================= */
 .dashboard-sidebar {
   width: 240px;
+  flex: 0 0 240px;
   background: #ffffff;
   border-right: 1px solid #e0e0e0;
   padding: 16px 0;
+}
+
+.dashboard-sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .dashboard-logo {
@@ -31,6 +46,9 @@
 }
 
 .dashboard-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   padding: 12px 20px;
   text-decoration: none;
   color: #3c4043;
@@ -45,10 +63,42 @@
 }
 
 /* =========================
+   MOBILE NAVIGATION BUTTONS
+========================= */
+.dashboard-menu-btn,
+.sidebar-close-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #1a73e8;
+  cursor: pointer;
+}
+
+.dashboard-menu-btn:hover,
+.sidebar-close-btn:hover {
+  background: #e8f0fe;
+}
+
+.sidebar-close-btn {
+  font-size: 30px;
+}
+
+.dashboard-sidebar-overlay {
+  display: none;
+}
+
+/* =========================
    MAIN CONTENT
 ========================= */
 .dashboard-main {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -57,37 +107,57 @@
    HEADER
 ========================= */
 .dashboard-header {
-  height: 64px;
+  min-height: 64px;
   background: #ffffff;
   border-bottom: 1px solid #e0e0e0;
   display: flex;
   align-items: center;
-  padding: 0 24px;
+  gap: 12px;
+  padding: 12px 24px;
 }
 
 .dashboard-header h1 {
-  font-size: 20px;
+  font-size: clamp(18px, 2.5vw, 20px);
   font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 /* =========================
    CONTENT
 ========================= */
 .dashboard-content {
+  width: 100%;
+  min-width: 0;
   padding: 24px;
 }
 
 /* =========================
-   COMMON DASHBOARD UI
+   DASHBOARD TOP BAR
 ========================= */
 .dashboard-topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
   margin-bottom: 24px;
-  
 }
 
+.dashboard-topbar h2 {
+  font-size: clamp(20px, 3vw, 24px);
+  overflow-wrap: anywhere;
+}
+
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* =========================
+   BUTTONS
+========================= */
 .primary-btn {
   background: #1a73e8;
   color: white;
@@ -99,26 +169,6 @@
 
 .primary-btn:hover {
   background: #1558b0;
-}
-
-.empty-state {
-  text-align: center;
-  margin-top: 80px;
-  color: #5f6368;
-}
-
-/* =========================
-   CARD GRID
-========================= */
-
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 24px;
-}
-.topbar-actions {
-  display: flex;
-  gap: 12px;
 }
 
 .logout-btn {
@@ -136,35 +186,255 @@
   color: white;
 }
 
-.modal-overlay{
-  position:fixed;
-  top:0;
-  left:0;
-  width:100%;
-  height:100%;
-  background:rgba(0,0,0,0.4);
-  display:flex;
-  justify-content:center;
-  align-items:center;
+.dashboard-topbar .primary-btn,
+.dashboard-topbar .logout-btn {
+  min-height: 44px;
+  font-size: 14px;
 }
 
-.modal-box{
-  background:white;
-  padding:25px;
-  border-radius:8px;
-  width:350px;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
+/* =========================
+   EMPTY AND LOADING STATES
+========================= */
+.empty-state {
+  text-align: center;
+  margin-top: 80px;
+  color: #5f6368;
+}
+
+.dashboard-content .empty-state {
+  margin-top: clamp(32px, 8vw, 80px);
+  padding: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-content .loading-text {
+  padding: 20px 0;
+  text-align: center;
+  color: #5f6368;
+}
+
+/* =========================
+   RESPONSIVE CARD GRID
+========================= */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* =========================
+   EXISTING MODAL STYLES
+========================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  z-index: 1200;
+}
+
+.modal-box {
+  background: white;
+  padding: 25px;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 350px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .modal-box input,
-.modal-box select{
-  padding:8px;
+.modal-box select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  font-size: 16px;
 }
 
-.modal-buttons{
-  display:flex;
-  justify-content:space-between;
-  margin-top:10px;
+.modal-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* =========================
+   TABLET AND MOBILE SIDEBAR
+========================= */
+@media (max-width: 900px) {
+  .dashboard-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(280px, 85vw);
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    z-index: 1100;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.25s ease,
+                visibility 0.25s;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .dashboard-sidebar.sidebar-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .dashboard-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1090;
+  }
+
+  .dashboard-menu-btn,
+  .sidebar-close-btn {
+    display: inline-flex;
+  }
+
+  .sidebar-close-btn {
+    margin-right: 10px;
+  }
+
+  .dashboard-logo {
+    padding: 0 20px;
+  }
+
+  .dashboard-sidebar-heading {
+    margin-bottom: 16px;
+  }
+
+  .dashboard-header {
+    padding: 10px 16px;
+  }
+
+  .dashboard-content {
+    padding: 20px;
+  }
+
+  .dashboard-grid {
+    gap: 18px;
+  }
+}
+
+/* =========================
+   MOBILE
+========================= */
+@media (max-width: 600px) {
+  .dashboard-content {
+    padding: 16px;
+  }
+
+  .dashboard-header {
+    padding: 10px 12px;
+  }
+
+  .dashboard-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .dashboard-topbar .primary-btn,
+  .dashboard-topbar .logout-btn {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+@media (max-width: 360px) {
+  .dashboard-content {
+    padding: 12px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 17px;
+  }
+
+  .dashboard-topbar .primary-btn,
+  .dashboard-topbar .logout-btn {
+    font-size: 13px;
+  }
+}
+
+/* =========================
+   REDUCED MOTION
+========================= */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-sidebar {
+    transition: none;
+  }
+}
+.dashboard-topbar .primary-btn,
+.dashboard-topbar .logout-btn {
+  min-height: 38px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .dashboard-topbar .primary-btn,
+  .dashboard-topbar .logout-btn {
+    flex: 0 1 auto;
+    padding: 8px 12px;
+  }
+}
+/* Clear and visible hamburger menu */
+.dashboard-header .dashboard-menu-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 8px;
+  background: #e8f0fe;
+  color: #1e3a8a;
+  border: none;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.dashboard-header .dashboard-menu-btn svg {
+  display: block;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px;
+  min-height: 24px;
+  stroke: #1e3a8a;
+  stroke-width: 2.5;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.dashboard-header .dashboard-menu-btn:hover {
+  background: #dbeafe;
 }

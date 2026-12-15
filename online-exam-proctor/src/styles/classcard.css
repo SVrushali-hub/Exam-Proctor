@@ -1,36 +1,109 @@
+
+/* =========================
+   CLASSROOM CARD
+========================= */
 .class-card {
   background: white;
   padding: 18px;
   border-radius: 10px;
-  width: 220px;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-  cursor: pointer;
-  transition: 0.2s;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
 }
 
-.class-card:hover {
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .class-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
 }
 
-.class-card h3 {
+/* =========================
+   CARD HEADER
+========================= */
+.class-card-header {
+  margin-bottom: 16px;
+}
+
+.class-card h3,
+.class-card .class-title {
+  font-size: 18px;
+  line-height: 1.4;
   margin-bottom: 6px;
+  color: #1e293b;
 }
 
-.subject {
+.class-card .class-subject,
+.class-card .subject {
+  display: block;
   color: #666;
+  font-size: 14px;
+  line-height: 1.5;
   margin-bottom: 10px;
 }
 
-.open-btn {
+/* =========================
+   CARD BODY
+========================= */
+.class-card-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  flex: 1;
+}
+
+.class-info {
+  flex: 1 1 90px;
+  min-width: 0;
+}
+
+.class-card .label {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 5px;
+}
+
+.class-info strong {
+  font-size: 15px;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   OPEN CLASSROOM BUTTON
+========================= */
+.class-card .open-btn {
+  width: 100%;
+  min-height: 44px;
   margin-top: 8px;
-  padding: 6px 12px;
+  padding: 10px 12px;
   border: none;
   background: #1a73e8;
   color: white;
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
 }
-.delete-icon-btn {
+
+.class-card .open-btn:hover {
+  background: #1558b0;
+}
+
+/* =========================
+   DELETE CLASS BUTTON
+========================= */
+.class-card .delete-icon-btn {
+  align-self: flex-end;
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: 8px;
   background: transparent;
   border: none;
   color: #e53935;
@@ -38,10 +111,51 @@
   font-size: 18px;
   padding: 6px;
   border-radius: 6px;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease;
 }
 
-.delete-icon-btn:hover {
+.class-card .delete-icon-btn:hover {
   background: rgba(229, 57, 53, 0.1);
   color: #c62828;
+}
+
+/* =========================
+   MOBILE
+========================= */
+@media (max-width: 600px) {
+  .class-card {
+    padding: 16px;
+  }
+
+  .class-card-body {
+    gap: 12px;
+  }
+
+  .class-card .class-title {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .class-card {
+    transition: none;
+  }
+
+  .class-card:hover {
+    transform: none;
+  }
+}
+.class-card .open-btn {
+  width: auto;
+  min-height: 36px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.class-card .delete-icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 16px;
+  padding: 5px;
+  margin-top: 4px;
 }

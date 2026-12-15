@@ -1,56 +1,148 @@
+
+/* =========================
+   MODAL BACKDROP
+========================= */
 .modal-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 200;
+  padding: 16px;
+  overflow-y: auto;
+  z-index: 1200;
 }
 
-.modal {
+.modal-backdrop,
+.modal-backdrop * {
+  box-sizing: border-box;
+}
+
+/* =========================
+   MODAL CONTAINER
+========================= */
+.modal-backdrop .modal {
   background: white;
-  padding: 30px;
+  padding: clamp(20px, 5vw, 30px);
   border-radius: 14px;
-  width: 380px;
+  width: 100%;
+  max-width: 380px;
+  min-width: 0;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
 }
 
-.modal h2 {
+.modal-backdrop .modal h2 {
   margin-bottom: 20px;
   color: #1e3a8a;
+  font-size: clamp(20px, 4vw, 24px);
+  line-height: 1.4;
 }
 
-.modal input {
+/* =========================
+   FORM INPUTS
+========================= */
+.modal-backdrop .modal input {
   width: 100%;
+  min-width: 0;
+  min-height: 44px;
   padding: 10px 12px;
   margin-bottom: 14px;
   border-radius: 6px;
   border: 1px solid #cbd5f5;
-  font-size: 14px;
+  font-size: 16px;
 }
 
-.modal-actions {
+.modal-backdrop .modal input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* =========================
+   MODAL ACTIONS
+========================= */
+.modal-backdrop .modal-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
+  margin-top: 8px;
 }
 
-.modal .btn {
-  padding: 8px 16px;
+.modal-backdrop .modal-actions button {
+  min-height: 44px;
+  padding: 10px 16px;
   border-radius: 6px;
   cursor: pointer;
   border: none;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.modal .btn.cancel {
+.modal-backdrop .modal-actions button[type="button"],
+.modal-backdrop .modal .btn.cancel {
   background: #e5e7eb;
+  color: #334155;
 }
 
-.modal .btn.create {
+.modal-backdrop .modal-actions button[type="submit"],
+.modal-backdrop .modal .btn.create {
   background: #2563eb;
   color: white;
+}
+
+.modal-backdrop .modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modal-backdrop .error-text {
+  color: #dc2626;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   MOBILE
+========================= */
+@media (max-width: 480px) {
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-backdrop .modal {
+    padding: 22px 18px;
+    max-height: calc(100dvh - 24px);
+  }
+
+  .modal-backdrop .modal-actions button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* =========================
+   LANDSCAPE / SHORT SCREENS
+========================= */
+@media (max-height: 450px) {
+  .modal-backdrop {
+    align-items: flex-start;
+  }
+}
+.modal-backdrop .modal-actions button {
+  min-height: 36px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .modal-backdrop .modal-actions button {
+    flex: 0 1 auto;
+  }
 }
