@@ -1,3 +1,4 @@
+
 /* =========================
    NAVBAR WRAPPER
 ========================= */
@@ -10,77 +11,142 @@
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
 }
 
+.navbar-wrapper,
+.navbar-wrapper * {
+  box-sizing: border-box;
+}
+
 /* =========================
    NAVBAR CONTAINER
 ========================= */
-.navbar {
+.navbar-wrapper .navbar {
   max-width: 1200px;
-  height: 72px;
+  min-height: 72px;
+  height: auto;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 12px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
+}
+
+.navbar-wrapper .navbar-left {
+  min-width: 0;
+  flex: 1;
 }
 
 /* =========================
    LOGO
 ========================= */
-.logo {
-  font-size: 1.45rem;
+.navbar-wrapper .logo {
+  font-size: clamp(1rem, 2.2vw, 1.45rem);
   font-weight: 700;
   color: #1e3a8a;
   letter-spacing: 0.2px;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 /* =========================
    RIGHT BUTTONS
 ========================= */
-.navbar-right {
+.navbar-wrapper .navbar-right {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 14px;
 }
 
 /* =========================
    BUTTON BASE
 ========================= */
-.nav-btn {
-  height: 40px;
-  padding: 0 22px;
+.navbar-wrapper .nav-btn {
+  min-height: 44px;
+  padding: 10px 22px;
   border-radius: 10px;
-
-  display: inline-flex;         
-  align-items: center;           
-  justify-content: center;       
-
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
   transition: all 0.25s ease;
-  line-height: 1; 
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-
 /* LOGIN */
-.login-btn {
+.navbar-wrapper .login-btn {
   background: transparent;
   border: 1px solid #2563eb;
   color: #2563eb;
 }
 
-.login-btn:hover {
+.navbar-wrapper .login-btn:hover {
   background: #eff6ff;
 }
 
 /* SIGNUP */
-.signup-btn {
+.navbar-wrapper .signup-btn {
   background: #2563eb;
-  border: none;
+  border: 1px solid #2563eb;
   color: white;
 }
 
-.signup-btn:hover {
+.navbar-wrapper .signup-btn:hover {
   background: #1e40af;
+}
+
+/* =========================
+   TABLET
+========================= */
+@media (max-width: 768px) {
+  .navbar-wrapper .navbar {
+    padding: 12px 20px;
+    gap: 12px;
+  }
+
+  .navbar-wrapper .navbar-right {
+    gap: 10px;
+  }
+
+  .navbar-wrapper .nav-btn {
+    padding: 10px 16px;
+  }
+}
+
+/* =========================
+   MOBILE
+========================= */
+@media (max-width: 480px) {
+  .navbar-wrapper .navbar {
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .navbar-wrapper .navbar-left {
+    width: 100%;
+    text-align: center;
+  }
+
+  .navbar-wrapper .logo {
+    font-size: 1.05rem;
+  }
+
+  .navbar-wrapper .navbar-right {
+    width: 100%;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .navbar-wrapper .nav-btn {
+    flex: 1;
+    max-width: 160px;
+    min-height: 44px;
+    padding: 10px 16px;
+  }
 }
