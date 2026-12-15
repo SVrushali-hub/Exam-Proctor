@@ -16,7 +16,7 @@ import { AuthProvider } from "./context/AuthContext";
 import StudentResults from "./pages/StudentResults";
 import ViolationMonitor from "./pages/ViolationMonitor";
 import ExamViolationDetails from "./pages/ExamViolationDetails";
-import StudentViolations from "./pages/StudentViolations";
+// import StudentViolations from "./pages/StudentViolations";
 
 
 function App() {
@@ -51,7 +51,7 @@ function App() {
           <Route path="/attempt/:attemptId" element={<AttemptView />} />
           <Route path="/result/:attemptId" element={<StudentAttemptView />} />
           <Route path="/student/results" element={<StudentResults />} />
-          <Route path="/studentdashboard/violations" element={<StudentViolations />} />
+          {/* <Route path="/studentdashboard/violations" element={<StudentViolations />} /> */}
        
         </Routes>
       </BrowserRouter>

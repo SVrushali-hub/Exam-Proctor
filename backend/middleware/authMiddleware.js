@@ -8,7 +8,7 @@ const protect = (req, res, next) => {
   }
 
   const token = authHeader.split(" ")[1];
-console.log("AUTH HEADER:", req.headers.authorization);
+// console.log("AUTH HEADER:", req.headers.authorization);
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 

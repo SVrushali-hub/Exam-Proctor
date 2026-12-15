@@ -29,9 +29,9 @@ const DashboardLayout = ({ title, children }) => {
               <Link to="/student/results">Results</Link>
 
               {/* 🔥 ADD THIS */}
-              <Link to="/studentdashboard/violations">
+              {/* <Link to="/studentdashboard/violations">
                 🚨 Violations
-              </Link>
+              </Link> */}
             </>
           )}
 

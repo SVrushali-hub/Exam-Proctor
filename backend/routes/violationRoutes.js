@@ -1,26 +1,54 @@
 const express = require("express");
 const router = express.Router();
 
+const { protect } = require("../middleware/authMiddleware");
+const teacherOnly = require("../middleware/teacherOnly");
+const violationAccess = require("../middleware/violationAccess");
+
 const {
-  createViolation,
   getViolationsByExam,
-  getViolationsByStudent,
   getViolationsByClassCode,
   getViolationSummaryByClassCode,
   dismissViolation,
-  takeActionOnViolation,
-  getActionedViolationsByStudent,
+  takeActionOnViolation
 } = require("../controllers/violationController");
 
-router.post("/", createViolation);
+// All violation report routes require teacher authentication
+router.use(protect, teacherOnly);
 
-router.get("/exam/:examId", getViolationsByExam);
-router.get("/student/:studentId", getViolationsByStudent);
-router.get("/class/:classCode", getViolationsByClassCode);
-router.get("/class/:classCode/summary", getViolationSummaryByClassCode);
-router.get("/student/:studentId/actioned", getActionedViolationsByStudent);
+// GET EXAM VIOLATIONS
+router.get(
+  "/exam/:examId",
+  violationAccess,
+  getViolationsByExam
+);
 
-router.patch("/:violationId/dismiss", dismissViolation);
-router.patch("/:violationId/action", takeActionOnViolation);
+// GET CLASS VIOLATIONS
+router.get(
+  "/class/:classCode",
+  violationAccess,
+  getViolationsByClassCode
+);
+
+// GET CLASS VIOLATION SUMMARY
+router.get(
+  "/class/:classCode/summary",
+  violationAccess,
+  getViolationSummaryByClassCode
+);
+
+// DISMISS VIOLATION
+router.patch(
+  "/:violationId/dismiss",
+  violationAccess,
+  dismissViolation
+);
+
+// TAKE ACTION ON VIOLATION
+router.patch(
+  "/:violationId/action",
+  violationAccess,
+  takeActionOnViolation
+);
 
 module.exports = router;

@@ -11,8 +11,13 @@ function ExamViolationDetails() {
   const fetchViolations = async () => {
     try {
       const res = await fetch(
-        `${API_URL}/api/violations/exam/${examId}`
-      );
+  `${API_URL}/api/violations/exam/${examId}`,
+  {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`
+    }
+  }
+);
       const data = await res.json();
       setLogs(data || []);
     } catch (err) {
@@ -30,6 +35,9 @@ function ExamViolationDetails() {
     try {
       await fetch(`${API_URL}/api/violations/${violationId}/dismiss`, {
         method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        }
       });
       fetchViolations();
     } catch (err) {
@@ -43,6 +51,7 @@ function ExamViolationDetails() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`
         },
         body: JSON.stringify({
           teacherRemark:

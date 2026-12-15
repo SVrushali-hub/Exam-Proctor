@@ -12,8 +12,13 @@ function ViolationMonitor({ classCode }) {
     const fetchSummary = async () => {
       try {
         const res = await fetch(
-          `${API_URL}/api/violations/class/${classCode}/summary`
-        );
+  `${API_URL}/api/violations/class/${classCode}/summary`,
+  {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`
+    }
+  }
+);
         const data = await res.json();
         setExamGroups(data || []);
       } catch (err) {

@@ -2,52 +2,52 @@ const Violation = require("../models/Violation");
 const Exam = require("../models/Exam");
 const ExamAttempt = require("../models/ExamAttempt");
 
-exports.createViolation = async (req, res) => {
-  try {
-    const {
-      examId,
-      studentId,
-      studentName,
-      type,
-      violations,
-      direction,
-      gaze,
-      objects,
-      num_faces,
-      snapshot,
-    } = req.body;
+// exports.createViolation = async (req, res) => {
+//   try {
+//     const {
+//       examId,
+//       studentId,
+//       studentName,
+//       type,
+//       violations,
+//       direction,
+//       gaze,
+//       objects,
+//       num_faces,
+//       snapshot,
+//     } = req.body;
 
-    const newViolation = await Violation.create({
-      examId,
-      studentId,
-      studentName,
-      type,
-      violations,
-      direction,
-      gaze,
-      objects,
-      num_faces,
-      snapshot,
-      isSubmitted: false,
-      submittedAt: null,
-      timestamp: new Date(),
-      status: "pending",
-      teacherRemark: "",
-      actionTakenAt: null,
-    });
+//     const newViolation = await Violation.create({
+//       examId,
+//       studentId,
+//       studentName,
+//       type,
+//       violations,
+//       direction,
+//       gaze,
+//       objects,
+//       num_faces,
+//       snapshot,
+//       isSubmitted: false,
+//       submittedAt: null,
+//       timestamp: new Date(),
+//       status: "pending",
+//       teacherRemark: "",
+//       actionTakenAt: null,
+//     });
 
-    res.status(201).json({
-      message: "Violation saved successfully",
-      violation: newViolation,
-    });
-  } catch (error) {
-    console.error("createViolation error:", error);
-    res.status(500).json({
-      message: "Failed to save violation",
-      error: error.message,
-    });
-  }
-};
+//     res.status(201).json({
+//       message: "Violation saved successfully",
+//       violation: newViolation,
+//     });
+//   } catch (error) {
+//     console.error("createViolation error:", error);
+//     res.status(500).json({
+//       message: "Failed to save violation",
+//       error: error.message,
+//     });
+//   }
+// };
 
 exports.getViolationsByExam = async (req, res) => {
   try {
@@ -68,24 +68,24 @@ exports.getViolationsByExam = async (req, res) => {
   }
 };
 
-exports.getViolationsByStudent = async (req, res) => {
-  try {
-    const { studentId } = req.params;
+// exports.getViolationsByStudent = async (req, res) => {
+//   try {
+//     const { studentId } = req.params;
 
-    const violations = await Violation.find({
-      studentId,
-      isSubmitted: true,
-    }).sort({ createdAt: -1 });
+//     const violations = await Violation.find({
+//       studentId,
+//       isSubmitted: true,
+//     }).sort({ createdAt: -1 });
 
-    res.status(200).json(violations);
-  } catch (error) {
-    console.error("getViolationsByStudent error:", error);
-    res.status(500).json({
-      message: "Failed to fetch student violations",
-      error: error.message,
-    });
-  }
-};
+//     res.status(200).json(violations);
+//   } catch (error) {
+//     console.error("getViolationsByStudent error:", error);
+//     res.status(500).json({
+//       message: "Failed to fetch student violations",
+//       error: error.message,
+//     });
+//   }
+// };
 
 exports.getViolationsByClassCode = async (req, res) => {
   try {
@@ -258,22 +258,22 @@ exports.markViolationsSubmitted = async (examId, studentId) => {
   }
 };
 
-exports.getActionedViolationsByStudent = async (req, res) => {
-  try {
-    const { studentId } = req.params;
+// exports.getActionedViolationsByStudent = async (req, res) => {
+//   try {
+//     const { studentId } = req.params;
 
-    const violations = await Violation.find({
-      studentId,
-      isSubmitted: true,
-      status: "action_taken",
-    }).sort({ createdAt: -1 });
+//     const violations = await Violation.find({
+//       studentId,
+//       isSubmitted: true,
+//       status: "action_taken",
+//     }).sort({ createdAt: -1 });
 
-    res.status(200).json(violations);
-  } catch (error) {
-    console.error("getActionedViolationsByStudent error:", error);
-    res.status(500).json({
-      message: "Failed to fetch student violation actions",
-      error: error.message,
-    });
-  }
-};
+//     res.status(200).json(violations);
+//   } catch (error) {
+//     console.error("getActionedViolationsByStudent error:", error);
+//     res.status(500).json({
+//       message: "Failed to fetch student violation actions",
+//       error: error.message,
+//     });
+//   }
+// };
