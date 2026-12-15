@@ -2,7 +2,7 @@
 import { useState, useEffect, useContext } from "react";
 import TeacherPost from "./TeacherPost";
 import { AuthContext } from "../context/AuthContext";
-
+import "../styles/stream.css";
 function Stream({ user, code }) {
 
   const { token } = useContext(AuthContext);

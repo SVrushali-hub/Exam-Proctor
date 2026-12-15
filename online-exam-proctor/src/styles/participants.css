@@ -52,3 +52,82 @@
   font-size:13px;
   color:#666;
 }
+/* =========================
+   RESPONSIVE PARTICIPANTS
+========================= */
+
+.participants-container {
+  width: 100%;
+  max-width: 700px;
+  min-width: 0;
+  margin: 24px auto;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.participants-container * {
+  box-sizing: border-box;
+}
+
+.participants-container h2 {
+  font-size: clamp(20px, 3vw, 24px);
+}
+
+.participants-container .participant-section h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.participants-container .participant-card {
+  width: 100%;
+  min-width: 0;
+  gap: 12px;
+}
+
+.participants-container .avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.participants-container .participant-card > div:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.participants-container .participant-card small {
+  display: block;
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .participants-container {
+    margin: 4px auto;
+    padding: 16px;
+  }
+
+  .participants-container .participant-section {
+    margin-top: 20px;
+  }
+
+  .participants-container .participant-card {
+    padding: 12px 4px;
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .participants-container .avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .participants-container .participant-card small {
+    font-size: 12px;
+  }
+}
