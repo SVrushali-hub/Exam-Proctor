@@ -47,7 +47,7 @@ const TeacherSignin = () => {
   return;
 }
 
-console.log("LOGIN RESPONSE:", data);
+// console.log("LOGIN RESPONSE:", data);
 
 login(data.user, data.token);
 
