@@ -1,5 +1,5 @@
 ﻿import { API_URL } from "../config";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/attempt.css";
 import MathText from "../components/MathText";
@@ -23,35 +23,45 @@ function AttemptView() {
   const [error, setError] = useState("");
   const [shake, setShake] = useState(false);
 
-  useEffect(() => {
-    fetchAttempt();
-  }, [attemptId]);
-
-  const fetchAttempt = async () => {
-    try {
-      const res = await fetch(
-        `${API_URL}/api/exams/attempt/${attemptId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`
-          }
+  const fetchAttempt = useCallback(async (signal) => {
+  try {
+    const res = await fetch(
+      `${API_URL}/api/exams/attempt/${attemptId}`,
+      {
+        signal,
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`
         }
-      );
-
-      if (!res.ok) {
-        throw new Error("Failed to fetch attempt");
       }
+    );
 
-      const data = await res.json();
-
-      setAttempt(data);
-      setMarks({ ...(data.marksGiven || {}) });
-
-    } catch (err) {
-      console.error(err.message);
-      setError(err.message);
+    if (!res.ok) {
+      throw new Error("Failed to fetch attempt");
     }
-  };
+
+    const data = await res.json();
+
+    if (signal?.aborted) return;
+
+    setAttempt(data);
+    setMarks({ ...(data.marksGiven || {}) });
+    setError("");
+
+  } catch (err) {
+    if (signal?.aborted) return;
+
+    console.error(err.message);
+    setError(err.message);
+  }
+}, [attemptId]);
+
+useEffect(() => {
+  const controller = new AbortController();
+
+  fetchAttempt(controller.signal);
+
+  return () => controller.abort();
+}, [fetchAttempt]);
 
   const exam = attempt?.examId;
 
@@ -296,7 +306,7 @@ function AttemptView() {
 
       await fetchAttempt();
 
-    } catch (err) {
+    } catch {
       setError("Unable to save marks. Please try again.");
     } finally {
       setLoading(false);

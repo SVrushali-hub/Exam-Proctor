@@ -1,7 +1,12 @@
 ﻿import { API_URL } from "../config";
-import { useState, useEffect, useContext } from "react";
+import {
+  useState,
+  useEffect,
+  useContext,
+  useCallback
+} from "react";
 import TeacherPost from "./TeacherPost";
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext } from "../context/AuthContext.js";
 import "../styles/stream.css";
 function Stream({ user, code }) {
 
@@ -11,57 +16,85 @@ function Stream({ user, code }) {
   const [commentText, setCommentText] = useState({});
 
   // Fetch posts
-  const fetchPosts = async () => {
-    try {
-      const res = await fetch(`${API_URL}/api/stream/${code}`);
-      const data = await res.json();
-      setPosts(data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  // Fetch posts
+const fetchPosts = useCallback(async (signal) => {
+  try {
+    const res = await fetch(
+      `${API_URL}/api/stream/${code}`,
+      { signal }
+    );
 
-  useEffect(() => {
-    fetchPosts();
-  }, [code]);
+    if (!res.ok) {
+      throw new Error("Failed to fetch posts");
+    }
+
+    const data = await res.json();
+
+    if (signal?.aborted) return;
+
+    setPosts(Array.isArray(data) ? data : []);
+
+  } catch (err) {
+    if (err.name !== "AbortError") {
+      console.error("Stream error:", err);
+    }
+  }
+}, [code]);
+
+useEffect(() => {
+  const controller = new AbortController();
+
+  fetchPosts(controller.signal);
+
+  return () => controller.abort();
+}, [fetchPosts]);
 
   // Add comment
-  const addComment = async (postId) => {
+  // Add comment
+const addComment = async (postId) => {
+  const text = commentText[postId];
 
-    const text = commentText[postId];
-    if (!text?.trim()) return;
+  if (!text?.trim()) return;
 
-    try {
-
-      await fetch(`${API_URL}/api/stream/comment/${postId}`, {
+  try {
+    const res = await fetch(
+      `${API_URL}/api/stream/comment/${postId}`,
+      {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`   // ⭐ send token
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          text
-        }),
-      });
+        body: JSON.stringify({ text }),
+      }
+    );
 
-      setCommentText({
-        ...commentText,
-        [postId]: ""
-      });
-
-      fetchPosts();
-
-    } catch (err) {
-      console.error(err);
+    if (!res.ok) {
+      throw new Error("Failed to add comment");
     }
-  };
+
+    setCommentText(prev => ({
+      ...prev,
+      [postId]: "",
+    }));
+
+    await fetchPosts();
+
+  } catch (err) {
+    console.error("Comment error:", err);
+    alert("Unable to add comment. Please try again.");
+  }
+};
 
   return (
     <div className="stream-container">
 
       {/* Teacher Post Form */}
       {user?.role === "teacher" && (
-        <TeacherPost classCode={code} refresh={fetchPosts} />
+        <TeacherPost
+  classCode={code}
+  refresh={() => fetchPosts()}
+/>
       )}
 
       {/* Posts */}

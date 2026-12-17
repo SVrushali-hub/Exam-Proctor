@@ -1,6 +1,7 @@
-import { useState, useContext, useEffect } from "react";
+
+import { useState, useContext } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext } from "../context/AuthContext.js";
 import Stream from "./Stream";
 import Classwork from "./Classwork";
 import Participants from "./Participants";
@@ -9,7 +10,8 @@ import ViolationMonitor from "../pages/ViolationMonitor";
 import "../styles/classroom.css";
 
 function ClassroomLayout() {
-  const [activeTab, setActiveTab] = useState("stream");
+  const [selectedTab, setActiveTab] = useState("stream");
+
   const location = useLocation();
   const { code } = useParams();
   const { user } = useContext(AuthContext);
@@ -19,14 +21,11 @@ function ClassroomLayout() {
 
   const isTeacher =
     user?.role === "teacher" || user?.role === "TEACHER";
-  const isStudent =
-    user?.role === "student" || user?.role === "STUDENT";
 
-  useEffect(() => {
-    if (!isTeacher && activeTab === "violations") {
-      setActiveTab("stream");
-    }
-  }, [isTeacher, activeTab]);
+  const activeTab =
+    !isTeacher && selectedTab === "violations"
+      ? "stream"
+      : selectedTab;
 
   return (
     <div className="classroom-container">
@@ -69,10 +68,18 @@ function ClassroomLayout() {
       </div>
 
       <div className="classroom-content">
-        {activeTab === "stream" && <Stream user={user} code={code} />}
+        {activeTab === "stream" && (
+          <Stream user={user} code={code} />
+        )}
+
         {activeTab === "classwork" && <Classwork />}
-        {activeTab === "participants" && <Participants code={code} />}
+
+        {activeTab === "participants" && (
+          <Participants code={code} />
+        )}
+
         {activeTab === "exams" && <Exams code={code} />}
+
         {activeTab === "violations" && isTeacher && (
           <ViolationMonitor classCode={code} />
         )}

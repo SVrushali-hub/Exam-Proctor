@@ -585,13 +585,22 @@
   line-height: 1.6;
 }
 
-.exam-modal .draft-question-heading strong {
+.exam-modal .draft-question-heading > strong {
   flex: 1;
   min-width: 0;
+  max-width: 100%;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
-.exam-modal .draft-question-heading span {
+.exam-modal .draft-question-heading > strong > .math-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.exam-modal .draft-question-heading > span {
   white-space: nowrap;
   font-size: 12px;
   color: #475569;
@@ -600,14 +609,18 @@
 
 .exam-modal .draft-options {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 6px;
   margin: 12px 0 0 14px;
   font-size: 13px;
 }
 
 .exam-modal .draft-options > div {
+  min-width: 0;
   padding: 8px;
   border-radius: 5px;
+  overflow-wrap: anywhere;
 }
 
 .exam-modal .draft-correct-option {
@@ -677,9 +690,9 @@
     gap: 8px;
   }
 
-  .exam-modal .draft-question-heading span {
-    font-size: 11px;
-  }
+.exam-modal .draft-question-heading > span {
+  font-size: 11px;
+}
 
   .exam-modal .draft-header-image {
     max-height: 120px;

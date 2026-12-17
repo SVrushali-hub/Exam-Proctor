@@ -34,11 +34,11 @@ function JoinClassModal({ onClose, onJoin }) {
       // ✅ Send real class data to dashboard
       onJoin(data.class);
       onClose();
-    } catch (err) {
-      setError("Server error. Try again.");
-    } finally {
-      setLoading(false);
-    }
+    } catch {
+  setError("Server error. Try again.");
+} finally {
+  setLoading(false);
+}
   };
 
   return (

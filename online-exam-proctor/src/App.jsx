@@ -6,7 +6,7 @@ import {
   Route,
 } from "react-router-dom";
 
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthProvider";
 
 // Keep the landing page available immediately
 import Home from "./pages/Home";

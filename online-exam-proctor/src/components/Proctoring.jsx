@@ -1,5 +1,5 @@
 ﻿import { API_URL } from "../config";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import Webcam from "react-webcam";
 import axios from "axios";
 
@@ -8,12 +8,13 @@ export default function Proctoring({ examId, onViolation }) {
   const canvasRef = useRef(null);
 
   // 🔥 optimized interval (less lag)
-  useEffect(() => {
-    const interval = setInterval(sendFrame, 1500); // slower = smoother
-    return () => clearInterval(interval);
-  }, []);
+  // useEffect(() => {
+  //   const interval = setInterval(sendFrame, 1500); // slower = smoother
+  //   return () => clearInterval(interval);
+  // }, []);
 
-  const sendFrame = async () => {
+  const sendFrame = useCallback(async () => {
+
     const webcam = webcamRef.current;
     const canvas = canvasRef.current;
 
@@ -27,7 +28,13 @@ export default function Proctoring({ examId, onViolation }) {
         `${API_URL}/api/proctor/frame`,
         {
           examId,
-          image: screenshot // ✅ full base64
+          image: screenshot
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          },
+          timeout: 60000
         }
       );
 
@@ -65,7 +72,13 @@ export default function Proctoring({ examId, onViolation }) {
     } catch (err) {
       console.log("Proctoring error:", err);
     }
-  };
+  }, [examId, onViolation]);
+
+  useEffect(() => {
+    const interval = setInterval(sendFrame, 1500);
+
+    return () => clearInterval(interval);
+  }, [sendFrame]);
 
   return (
     <div style={{ position: "relative", width: "100%" }}>

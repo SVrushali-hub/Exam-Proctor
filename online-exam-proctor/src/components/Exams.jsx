@@ -1,5 +1,5 @@
 ﻿import { API_URL } from "../config";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import CreateExamModal from "../components/CreateExamModal";
 import "../styles/exams.css";
@@ -15,12 +15,9 @@ const role = localStorage.getItem("role")?.toLowerCase();
   const navigate = useNavigate();
 // console.log("ROLE:", role);
 // console.log("CODE:", code);
-useEffect(() => {
-  if (code) {
-    fetchExams();
-  }
-}, [code]);
-const fetchExams = async () => {
+const fetchExams = useCallback(async () => {
+  if (!code) return;
+
   try {
     const res = await fetch(
       `${API_URL}/api/exams/class/${code}`,
@@ -46,7 +43,11 @@ const fetchExams = async () => {
     setExams([]);
     alert(err.message);
   }
-};
+}, [code]);
+
+useEffect(() => {
+  fetchExams();
+}, [fetchExams]);
 
   return (
 

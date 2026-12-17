@@ -15,19 +15,17 @@ function StudentResults() {
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchAttempts();
-  }, []);
+ useEffect(() => {
+  const controller = new AbortController();
 
   const fetchAttempts = async () => {
-
     try {
-
       const token = localStorage.getItem("token");
 
       const res = await fetch(
         `${API_URL}/api/student/attempts`,
         {
+          signal: controller.signal,
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -35,22 +33,31 @@ function StudentResults() {
       );
 
       if (!res.ok) {
-        console.log("Failed to fetch attempts");
-        setLoading(false);
-        return;
+        throw new Error("Failed to fetch attempts");
       }
 
       const data = await res.json();
 
-      setAttempts(data);
-      setLoading(false);
+      if (controller.signal.aborted) return;
+
+      setAttempts(Array.isArray(data) ? data : []);
 
     } catch (err) {
-      console.log("Error fetching attempts:", err);
-      setLoading(false);
-    }
+      if (controller.signal.aborted) return;
 
+      console.error("Error fetching attempts:", err);
+
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
+    }
   };
+
+  fetchAttempts();
+
+  return () => controller.abort();
+}, []);
 
   return (
 
@@ -108,16 +115,16 @@ function StudentResults() {
 
                       <td>
                         {status === "Pending"
-  ? "Not graded"
-  : `${score} / ${totalMarks}`}
+                          ? "Not graded"
+                          : `${score} / ${totalMarks}`}
                         <br />
                         <span className={getStatusClass(status)}>
-  {status}
+                          {status}
 
-  {["Pass", "Fail"].includes(status) &&
-    totalMarks > 0 &&
-    ` (${percentage.toFixed(1)}%)`}
-</span>
+                          {["Pass", "Fail"].includes(status) &&
+                            totalMarks > 0 &&
+                            ` (${percentage.toFixed(1)}%)`}
+                        </span>
                       </td>
 
                       <td>

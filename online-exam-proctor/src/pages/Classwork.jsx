@@ -19,7 +19,7 @@ function Classwork() {
       .then(res => res.json())
       .then(setSubmissions);
 
-  }, []);
+}, [studentId]);
 
   const isSubmitted = (id) => {
     return submissions.find(s => s.assignmentId === id);

@@ -51,7 +51,7 @@ localStorage.setItem("userName", data.user.name);
 
       // ✅ Redirect
       navigate("/studentdashboard");
-    } catch (error) {
+    } catch  {
       alert("Server error. Try again later.");
     } finally {
       setLoading(false);

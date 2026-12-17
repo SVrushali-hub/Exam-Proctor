@@ -15,14 +15,14 @@ function StudentAttemptView() {
   const [attempt, setAttempt] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    fetchAttempt();
-  }, [attemptId]);
+  const controller = new AbortController();
 
   const fetchAttempt = async () => {
     try {
       const res = await fetch(
         `${API_URL}/api/exams/attempt/${attemptId}`,
         {
+          signal: controller.signal,
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`
           }
@@ -34,12 +34,23 @@ function StudentAttemptView() {
       }
 
       const data = await res.json();
+
+      if (controller.signal.aborted) return;
+
       setAttempt(data);
+      setError("");
 
     } catch (err) {
+      if (controller.signal.aborted) return;
+
       setError(err.message);
     }
   };
+
+  fetchAttempt();
+
+  return () => controller.abort();
+}, [attemptId]);
 
   if (!attempt) {
     return <p>{error || "Loading..."}</p>;
@@ -118,8 +129,8 @@ function StudentAttemptView() {
               <div className="student-answer">
                 <b>Your Answer:</b>{" "}
                 <MathText
-  text={getAnswerText(q, studentAnswer, exam.type)}
-/>
+                  text={getAnswerText(q, studentAnswer, exam.type)}
+                />
               </div>
 
               {exam.type === "descriptive" &&
@@ -135,7 +146,7 @@ function StudentAttemptView() {
                 <>
                   <div className="correct-answer">
                     <b>Correct Answer:</b>{" "}
-<MathText text={q.options?.[q.correctAnswer]} />
+                    <MathText text={q.options?.[q.correctAnswer]} />
                   </div>
 
                   <div className={

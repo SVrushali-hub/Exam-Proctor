@@ -1,26 +1,26 @@
-import { createContext, useState, useEffect } from "react";
 
-export const AuthContext = createContext();
+import { useState } from "react";
+import { AuthContext } from "./AuthContext";
 
 export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return null;
+    }
+  });
 
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-
-  useEffect(() => {
-    const savedUser = JSON.parse(localStorage.getItem("user"));
-    const savedToken = localStorage.getItem("token");
-
-    if (savedUser) setUser(savedUser);
-    if (savedToken) setToken(savedToken);
-  }, []);
+  const [token, setToken] = useState(() =>
+    localStorage.getItem("token")
+  );
 
   const login = (userData, tokenData) => {
     setUser(userData);
     setToken(tokenData);
 
     localStorage.setItem("user", JSON.stringify(userData));
-      localStorage.setItem("role", userData.role);  
+    localStorage.setItem("role", userData.role);
     localStorage.setItem("token", tokenData);
   };
 
@@ -30,6 +30,9 @@ export const AuthProvider = ({ children }) => {
 
     localStorage.removeItem("user");
     localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userName");
   };
 
   return (

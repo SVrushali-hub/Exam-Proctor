@@ -8,40 +8,45 @@ function Participants({ code }) {
   const [students,setStudents] = useState([]);
   const [loading,setLoading] = useState(true);
 
-  useEffect(()=>{
+useEffect(() => {
+  const controller = new AbortController();
 
-    fetchParticipants();
-
-  },[code]);
-
-  const fetchParticipants = async()=>{
-
-    try{
-
+  const fetchParticipants = async () => {
+    try {
       const res = await fetch(
-        `${API_URL}/api/classrooms/participants/${code}`
+        `${API_URL}/api/classrooms/participants/${code}`,
+        {
+          signal: controller.signal,
+        }
       );
 
-      if(!res.ok){
+      if (!res.ok) {
         throw new Error("Failed to fetch participants");
       }
 
       const data = await res.json();
 
+      if (controller.signal.aborted) return;
+
       setTeacher(data.teacher);
-      setStudents(data.students);
+      setStudents(
+        Array.isArray(data.students) ? data.students : []
+      );
 
       setLoading(false);
 
-    }
-    catch(err){
+    } catch (err) {
+      if (controller.signal.aborted) return;
 
-      console.log("Participants error:",err);
+      console.error("Participants error:", err);
       setLoading(false);
-
     }
-
   };
+
+  fetchParticipants();
+
+  return () => controller.abort();
+}, [code]);
 
   if(loading){
     return <p>Loading participants...</p>;

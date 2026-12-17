@@ -15,46 +15,46 @@ function ExamResults() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchResults();
-  }, [examId]);
+  const controller = new AbortController();
 
   const fetchResults = async () => {
-
     try {
-
-      // const res = await fetch(
-      //   `${API_URL}/api/exams/results/${examId}`
-      // );
-
-      // const data = await res.json();
-
-      // setResults(data);
       const res = await fetch(
-  `${API_URL}/api/exams/results/${examId}`,
-  {
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`
-    }
-  }
-);
+        `${API_URL}/api/exams/results/${examId}`,
+        {
+          signal: controller.signal,
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        }
+      );
 
-if (!res.ok) {
-  throw new Error("Failed to fetch results");
-}
+      if (!res.ok) {
+        throw new Error("Failed to fetch results");
+      }
 
-const data = await res.json();
+      const data = await res.json();
 
-setResults(Array.isArray(data) ? data : []);
-      setLoading(false);
+      if (controller.signal.aborted) return;
+
+      setResults(Array.isArray(data) ? data : []);
 
     } catch (err) {
+      if (controller.signal.aborted) return;
 
-      console.log("Error fetching results:", err);
-      setLoading(false);
+      console.error("Error fetching results:", err);
 
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
-
   };
+
+  fetchResults();
+
+  return () => controller.abort();
+}, [examId]);
 
   if (loading) {
     return (
@@ -141,8 +141,8 @@ setResults(Array.isArray(data) ? data : []);
 
                       <td>
                         <span className={getStatusClass(status)}>
-  {status}
-</span>
+                          {status}
+                        </span>
                         {/* <span className={
                           status === "Pass"
                             ? "status-pass"

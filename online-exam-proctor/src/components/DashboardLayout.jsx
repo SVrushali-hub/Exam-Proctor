@@ -4,20 +4,23 @@ import { NavLink, useLocation } from "react-router-dom";
 import "../styles/dashboard.css";
 
 const DashboardLayout = ({ title, children }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
-  const role = localStorage.getItem("role");
+const [sidebarPath, setSidebarPath] = useState(null);
 
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [location.pathname]);
+const sidebarOpen = sidebarPath === location.pathname;
+
+const setSidebarOpen = (open) => {
+  setSidebarPath(open ? location.pathname : null);
+};
+
+const role = localStorage.getItem("role");
 
   useEffect(() => {
     const handleEscape = (event) => {
       if (event.key === "Escape") {
-        setSidebarOpen(false);
-      }
+  setSidebarPath(null);
+}
     };
 
     window.addEventListener("keydown", handleEscape);

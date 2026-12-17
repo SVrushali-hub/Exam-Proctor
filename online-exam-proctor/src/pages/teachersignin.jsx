@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/teachersignin.css";
 import { useContext } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext } from "../context/AuthContext.js";
 
 const TeacherSignin = () => {
   const navigate = useNavigate();
@@ -53,7 +53,7 @@ login(data.user, data.token);
 
 
 navigate("/teacherdashboard");
-    } catch (error) {
+    } catch  {
       alert("Server error. Try again later.");
     } finally {
       setLoading(false);
