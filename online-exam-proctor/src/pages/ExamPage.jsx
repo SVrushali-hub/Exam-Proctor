@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Webcam from "react-webcam";
 import "../styles/exam.css";
-
+import MathText from "../components/MathText";
 function ExamPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -397,7 +397,7 @@ canvas.parentElement.style.aspectRatio = `${width} / ${height}`;
         {exam.questions?.map((q, index) => (
           <div key={index} className="question-card">
             <div>
-              {index + 1}. {q.question} ({q.marks || 1} marks)
+             {index + 1}. <MathText text={q.question} /> ({q.marks || 1} marks)
             </div>
 
             {exam.type === "quiz" &&
@@ -409,7 +409,7 @@ canvas.parentElement.style.aspectRatio = `${width} / ${height}`;
                     checked={answers[index] === i}
                     onChange={() => handleAnswer(index, i)}
                   />
-                  {opt}
+                  <MathText text={opt} />
                 </label>
               ))}
 

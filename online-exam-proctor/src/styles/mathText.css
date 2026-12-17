@@ -1,0 +1,33 @@
+.math-text {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.math-text .katex {
+  font-size: 1.05em;
+}
+
+.math-text .katex-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  margin: 8px 0;
+}
+
+.math-text .katex-display > .katex {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .math-text .katex {
+    font-size: 1em;
+  }
+
+  .math-text .katex-display {
+    margin: 6px 0;
+  }
+}

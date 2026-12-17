@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/attempt.css";
+import MathText from "../components/MathText";
 import {
   getResultStatus,
   getStatusClass,
@@ -346,7 +347,7 @@ if (!exam) {
           <div key={index} className="question-card">
 
             <div className="question-title">
-              {index + 1}. {q.question}
+              {index + 1}. <MathText text={q.question} />
               <span className="marks">
                 ({q.marks} marks)
               </span>
@@ -367,7 +368,7 @@ if (!exam) {
             {exam.type === "quiz" && (
               <div className="correct-answer">
                 <b>Correct Answer:</b>{" "}
-                {q.options?.[q.correctAnswer]}
+                <MathText text={q.options?.[q.correctAnswer]} />
               </div>
             )}
             {/* ✅ Only show grading for descriptive */}

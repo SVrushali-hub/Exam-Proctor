@@ -1,7 +1,7 @@
 ﻿import { API_URL } from "../config";
 import { useState, useEffect } from "react";
 import "../styles/CreateExamModal.css";
-
+import MathText from "./MathText";
 function emptyQuestion(type) {
   return {
     question: "",
@@ -534,7 +534,7 @@ function CreateExamModal({ code, onClose, onCreated }) {
                 >
                   <div className="draft-question-heading">
                     <strong>
-                      {index + 1}. {q.question}
+                      {index + 1}. <MathText text={q.question} />
                     </strong>
 
                     <span>
@@ -554,7 +554,7 @@ function CreateExamModal({ code, onClose, onCreated }) {
                           }
                         >
                           {String.fromCharCode(65 + i)}.
-                          {" "}{option}
+                          {" "}<MathText text={option} />
 
                           {Number(q.correctAnswer) === i
                             && " ✓"}

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/attempt.css";
+import MathText from "../components/MathText";
 import {
   getResultStatus,
   getStatusClass,
@@ -107,7 +108,7 @@ function StudentAttemptView() {
             <div key={index} className="question-card">
 
               <div className="question-title">
-                {index + 1}. {q.question}
+                {index + 1}. <MathText text={q.question} />
                 <span className="marks">
                   ({q.marks} marks)
                 </span>
@@ -116,7 +117,9 @@ function StudentAttemptView() {
               {/* Student Answer */}
               <div className="student-answer">
                 <b>Your Answer:</b>{" "}
-                {getAnswerText(q, studentAnswer, exam.type)}
+                <MathText
+  text={getAnswerText(q, studentAnswer, exam.type)}
+/>
               </div>
 
               {exam.type === "descriptive" &&
@@ -131,7 +134,8 @@ function StudentAttemptView() {
               {exam.type === "quiz" && (
                 <>
                   <div className="correct-answer">
-                    <b>Correct Answer:</b> {q.options[q.correctAnswer]}
+                    <b>Correct Answer:</b>{" "}
+<MathText text={q.options?.[q.correctAnswer]} />
                   </div>
 
                   <div className={
@@ -152,12 +156,12 @@ function StudentAttemptView() {
         })}
 
       </div>
-<button
-  className="backbtn"
-  onClick={() => navigate("/student/results")}
->
-  Back
-</button>
+      <button
+        className="backbtn"
+        onClick={() => navigate("/student/results")}
+      >
+        Back
+      </button>
     </div>
 
   );

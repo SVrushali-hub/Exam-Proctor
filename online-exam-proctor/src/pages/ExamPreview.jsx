@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/exam.css";
 import { jsPDF } from "jspdf";
-
+import MathText from "../components/MathText";
+import html2canvas from "html2canvas";
+import renderMathInElement from "katex/contrib/auto-render";
 function ExamPreview() {
 
   const { id } = useParams();
@@ -241,7 +243,109 @@ function ExamPreview() {
         ctx.textAlign = "left";
         y += spacing * scale;
       };
+const renderMathBlock = async (
+  text,
+  {
+    size = 12,
+    bold = false,
+    indent = 0,
+  } = {}
+) => {
+  const renderScale = 2;
 
+  const block = document.createElement("div");
+
+  const availableWidth =
+    contentWidth - indent * scale;
+
+  Object.assign(block.style, {
+    position: "fixed",
+    left: "-10000px",
+    top: "0",
+    width: `${availableWidth / renderScale}px`,
+    boxSizing: "border-box",
+    backgroundColor: "#ffffff",
+    color: "#000000",
+    fontFamily: '"Times New Roman", serif',
+    fontSize: `${size * scale * 0.3528 / renderScale}px`,
+    fontWeight: bold ? "700" : "400",
+    lineHeight: "1.7",
+    whiteSpace: "pre-wrap",
+    overflowWrap: "anywhere",
+    padding: "2px 0",
+    textAlign: "left",
+  });
+
+  block.textContent = String(text ?? "");
+
+  document.body.appendChild(block);
+
+  try {
+    renderMathInElement(block, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\[", right: "\\]", display: true },
+        { left: "\\(", right: "\\)", display: false },
+        { left: "$", right: "$", display: false },
+      ],
+      throwOnError: false,
+      strict: "ignore",
+      trust: false,
+      output: "html",
+      maxExpand: 1000,
+      maxSize: 20,
+    });
+
+    await document.fonts.ready;
+
+    const captureWidth = Math.ceil(
+      Math.max(block.offsetWidth, block.scrollWidth)
+    );
+
+    const captureHeight = Math.ceil(
+      Math.max(block.offsetHeight, block.scrollHeight)
+    );
+
+    const renderedCanvas = await html2canvas(block, {
+      scale: renderScale,
+      backgroundColor: "#ffffff",
+      logging: false,
+      useCORS: true,
+      width: captureWidth,
+      height: captureHeight,
+    });
+
+    const ratio = Math.min(
+      1,
+      availableWidth / renderedCanvas.width,
+      (bottomLimit - margin) / renderedCanvas.height
+    );
+
+    return {
+      canvas: renderedCanvas,
+      width: renderedCanvas.width * ratio,
+      height: renderedCanvas.height * ratio,
+      indent,
+    };
+
+  } finally {
+    block.remove();
+  }
+};
+
+const drawMathBlock = (block, spacing = 3) => {
+  ensureSpace(block.height);
+
+  ctx.drawImage(
+    block.canvas,
+    margin + block.indent * scale,
+    y,
+    block.width,
+    block.height
+  );
+
+  y += block.height + spacing * scale;
+};
       clearPage();
 
       /* =============================
@@ -349,119 +453,118 @@ function ExamPreview() {
          QUESTIONS
       ============================= */
 
-      exam.questions.forEach((q, index) => {
-        const questionText =
-          `${index + 1}. ${q.question} ` +
-          `(${q.marks} marks)`;
+      for (const [index, q] of exam.questions.entries()) {
 
-        // Calculate space needed for the question
-        setFont(12, true);
+  const questionText =
+    `${index + 1}. ${q.question} (${q.marks} marks)`;
 
-        const questionLines = wrapText(
-          questionText,
-          contentWidth
-        );
+  // Render question with mathematical expressions
+  const questionBlock = await renderMathBlock(
+    questionText,
+    {
+      size: 12,
+      bold: true,
+    }
+  );
 
-        let requiredHeight =
-          questionLines.length *
-          12 * scale * 0.3528 * 1.5;
+  const optionBlocks = [];
 
-        if (exam.type === "quiz") {
-          setFont(11);
+  // Render quiz options
+  if (exam.type === "quiz") {
+    for (const [i, option] of (q.options || []).entries()) {
 
-          (q.options || []).forEach((option, i) => {
-            const optionText =
-              `${String.fromCharCode(65 + i)}. ${option}`;
-
-            const optionLines = wrapText(
-              optionText,
-              contentWidth - 5 * scale
-            );
-
-            requiredHeight +=
-              optionLines.length *
-              11 * scale * 0.3528 * 1.5;
-
-            requiredHeight += 2 * scale;
-          });
+      const optionBlock = await renderMathBlock(
+        `${String.fromCharCode(65 + i)}. ${option}`,
+        {
+          size: 11,
+          indent: 5,
         }
+      );
 
-        if (exam.type === "descriptive") {
-          requiredHeight += 35 * scale;
-        }
+      optionBlocks.push(optionBlock);
+    }
+  }
 
-        requiredHeight += 8 * scale;
+  // Calculate descriptive answer space
+  const answerHeight =
+    exam.type === "descriptive"
+      ? Math.min(
+          60,
+          Math.max(20, Number(q.marks || 1) * 4)
+        ) * scale
+      : 0;
 
-        // Keep a complete question together when possible
-        if (
-          requiredHeight <= bottomLimit - margin
-        ) {
-          ensureSpace(requiredHeight);
-        }
+  // Calculate required space for the complete question
+  let requiredHeight =
+    questionBlock.height + 3 * scale;
 
-        writeText(questionText, {
-          size: 12,
-          bold: true,
-          spacing: 3,
-        });
+  for (const optionBlock of optionBlocks) {
+    requiredHeight +=
+      optionBlock.height + 2 * scale;
+  }
 
-        /* QUIZ OPTIONS */
+  if (exam.type === "descriptive") {
+    requiredHeight += answerHeight + 4 * scale;
+  }
 
-        if (exam.type === "quiz") {
-          (q.options || []).forEach((option, i) => {
-            writeText(
-              `${String.fromCharCode(65 + i)}. ${option}`,
-              {
-                size: 11,
-                indent: 5,
-                spacing: 2,
-              }
-            );
-          });
-        }
+  requiredHeight += 5 * scale;
 
-        /* DESCRIPTIVE ANSWER SPACE */
+  // Keep complete questions together where possible
+  if (requiredHeight <= bottomLimit - margin) {
+    ensureSpace(requiredHeight);
+  }
 
-        if (exam.type === "descriptive") {
-          const answerHeight =
-            Math.min(
-              60,
-              Math.max(20, Number(q.marks) * 4)
-            ) * scale;
+  // Draw question
+  drawMathBlock(questionBlock, 3);
 
-          ensureSpace(answerHeight + 4 * scale);
+  // Draw quiz options
+  if (exam.type === "quiz") {
+    for (const optionBlock of optionBlocks) {
+      drawMathBlock(optionBlock, 2);
+    }
+  }
 
-          ctx.strokeStyle = "#aaaaaa";
-          ctx.lineWidth = 1;
+  // Descriptive answer box
+  if (exam.type === "descriptive") {
 
-          ctx.strokeRect(
-            margin,
-            y,
-            contentWidth,
-            answerHeight
-          );
+    ensureSpace(answerHeight + 4 * scale);
 
-          // Answer writing lines
-          for (
-            let lineY = y + 8 * scale;
-            lineY < y + answerHeight;
-            lineY += 8 * scale
-          ) {
-            ctx.beginPath();
-            ctx.moveTo(margin + 4 * scale, lineY);
-            ctx.lineTo(
-              width - margin - 4 * scale,
-              lineY
-            );
-            ctx.stroke();
-          }
+    ctx.strokeStyle = "#aaaaaa";
+    ctx.lineWidth = 1;
 
-          y += answerHeight + 4 * scale;
-        }
+    ctx.strokeRect(
+      margin,
+      y,
+      contentWidth,
+      answerHeight
+    );
 
-        y += 5 * scale;
-      });
+    // Answer writing lines
+    for (
+      let lineY = y + 8 * scale;
+      lineY < y + answerHeight;
+      lineY += 8 * scale
+    ) {
+      ctx.beginPath();
 
+      ctx.moveTo(
+        margin + 4 * scale,
+        lineY
+      );
+
+      ctx.lineTo(
+        width - margin - 4 * scale,
+        lineY
+      );
+
+      ctx.stroke();
+    }
+
+    y += answerHeight + 4 * scale;
+  }
+
+  y += 5 * scale;
+}
       /* =============================
          SAVE PDF
       ============================= */
@@ -537,7 +640,7 @@ function ExamPreview() {
           <div key={index} className="paper-question">
 
             <h3>
-              {index + 1}. {q.question}
+              {index + 1}. <MathText text={q.question} />
               <span className="marks"> ({q.marks} marks)</span>
             </h3>
 
@@ -550,7 +653,7 @@ function ExamPreview() {
                 {q.options?.map((opt, i) => (
 
                   <li key={i}>
-                    {String.fromCharCode(65 + i)}. {opt}
+                    {String.fromCharCode(65 + i)}. <MathText text={opt} />
 
                     {q.correctAnswer === i && (
                       <span className="correct"> ✓</span>
