@@ -50,153 +50,435 @@ function ExamPreview() {
   if (loading) return <p>Loading exam...</p>;
   if (!exam) return <p>Exam not found</p>;
   const headerImageUrl = exam.headerImage
-  ? /^https?:\/\//i.test(exam.headerImage)
-    ? exam.headerImage
-    : `${API_URL}/${exam.headerImage.replace(/^\/+/, "")}`
-  : null;
+    ? /^https?:\/\//i.test(exam.headerImage)
+      ? exam.headerImage
+      : `${API_URL}/${exam.headerImage.replace(/^\/+/, "")}`
+    : null;
 
   const totalMarks =
     exam.questions?.reduce((sum, q) => sum + (q.marks || 0), 0) || 0;
+
 
   const downloadPDF = async () => {
-
-  const doc = new jsPDF();
-
-  let y = 20;
-
-  // /* ======================
-  //    LOAD HEADER IMAGE
-  // ====================== */
-
-  // if (exam.headerImage) {
-
-  //   const imgUrl = `${API_URL}${exam.headerImage}`;
-
-  //   const img = new Image();
-  //   img.crossOrigin = "Anonymous";
-  //   img.src = imgUrl;
-
-  //   await new Promise((resolve) => {
-  //     img.onload = resolve;
-  //   });
-
-  //   const canvas = document.createElement("canvas");
-  //   canvas.width = img.width;
-  //   canvas.height = img.height;
-
-  //   const ctx = canvas.getContext("2d");
-  //   ctx.drawImage(img, 0, 0);
-
-  //   const imgData = canvas.toDataURL("image/png");
-
-  //   doc.addImage(imgData, "PNG", 50, y, 110, 30);
-
-  //   y += 40;
-  // }
-/* ======================
-   LOAD HEADER IMAGE
-====================== */
-
-if (headerImageUrl) {
-  try {
-    const img = new Image();
-    img.crossOrigin = "Anonymous";
-
-    await new Promise((resolve, reject) => {
-      img.onload = resolve;
-      img.onerror = reject;
-      img.src = headerImageUrl;
-    });
-
-    const canvas = document.createElement("canvas");
-
-    canvas.width = img.width;
-    canvas.height = img.height;
-
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(img, 0, 0);
-
-    const imgData = canvas.toDataURL("image/png");
-
-    doc.addImage(imgData, "PNG", 50, y, 110, 30);
-
-    y += 40;
-
-  } catch (err) {
-    console.error("University header loading failed:", err);
-  }
-}
-  /* ======================
-     TITLE
-  ====================== */
-
-  doc.setFontSize(18);
-  doc.text(exam.title, 105, y, { align: "center" });
-
-  y += 10;
-
-  /* ======================
-     INFO
-  ====================== */
-
-  const totalMarks =
-    exam.questions?.reduce((sum, q) => sum + (q.marks || 0), 0) || 0;
-
-  doc.setFontSize(12);
-
-  doc.text(`Duration: ${exam.duration} minutes`, 20, y);
-  doc.text(`Type: ${exam.type}`, 90, y);
-  doc.text(`Total Marks: ${totalMarks}`, 150, y);
-
-  y += 10;
-
-  doc.line(20, y, 190, y);
-
-  y += 10;
-
-  /* ======================
-     QUESTIONS
-  ====================== */
-
-  exam.questions.forEach((q, index) => {
-
-    doc.text(
-      `${index + 1}. ${q.question} (${q.marks} marks)`,
-      20,
-      y
-    );
-
-    y += 8;
-
-    if (exam.type === "quiz") {
-
-      q.options.forEach((opt, i) => {
-
-        doc.text(
-          `${String.fromCharCode(65 + i)}. ${opt}`,
-          25,
-          y
-        );
-
-        y += 6;
-
+    try {
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+        compress: true,
       });
 
+      const pageWidth = 210;
+      const pageHeight = 297;
+
+      const scale = 6;
+      const margin = 18 * scale;
+      const width = pageWidth * scale;
+      const height = pageHeight * scale;
+
+      const contentWidth = width - margin * 2;
+      const bottomLimit = height - 25 * scale;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+
+      const fontFamily =
+        '"Cambria Math", "Segoe UI Symbol", Arial, sans-serif';
+
+      let y = margin;
+      let pageNumber = 1;
+
+      const setFont = (size = 12, bold = false) => {
+        ctx.font =
+          `${bold ? "bold" : "normal"} ` +
+          `${size * scale * 0.3528}px ${fontFamily}`;
+
+        ctx.fillStyle = "#000000";
+        ctx.textBaseline = "top";
+      };
+
+      const clearPage = () => {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = "#000000";
+        y = margin;
+      };
+
+      const savePage = () => {
+        setFont(10);
+
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+          `Page ${pageNumber}`,
+          width / 2,
+          height - 14 * scale
+        );
+
+        ctx.textAlign = "left";
+
+        if (pageNumber > 1) {
+          doc.addPage();
+        }
+
+        doc.addImage(
+          canvas.toDataURL("image/png"),
+          "PNG",
+          0,
+          0,
+          pageWidth,
+          pageHeight,
+          undefined,
+          "FAST"
+        );
+
+        pageNumber++;
+      };
+
+      const ensureSpace = (requiredHeight) => {
+        if (y + requiredHeight > bottomLimit) {
+          savePage();
+          clearPage();
+        }
+      };
+
+      // Wrap long text and mathematical expressions
+      const wrapText = (text, maxWidth) => {
+        const lines = [];
+
+        String(text ?? "")
+          .split("\n")
+          .forEach((paragraph) => {
+            const words = paragraph.split(/\s+/);
+            let line = "";
+
+            words.forEach((word) => {
+              const testLine = line
+                ? `${line} ${word}`
+                : word;
+
+              if (
+                ctx.measureText(testLine).width <= maxWidth
+              ) {
+                line = testLine;
+                return;
+              }
+
+              if (line) {
+                lines.push(line);
+                line = "";
+              }
+
+              // Handle very long mathematical expressions
+              if (
+                ctx.measureText(word).width > maxWidth
+              ) {
+                let part = "";
+
+                for (const char of word) {
+                  if (
+                    ctx.measureText(part + char).width >
+                    maxWidth
+                  ) {
+                    if (part) lines.push(part);
+                    part = char;
+                  } else {
+                    part += char;
+                  }
+                }
+
+                line = part;
+              } else {
+                line = word;
+              }
+            });
+
+            lines.push(line);
+          });
+
+        return lines;
+      };
+
+      const writeText = (
+        text,
+        {
+          size = 12,
+          bold = false,
+          indent = 0,
+          align = "left",
+          spacing = 6,
+        } = {}
+      ) => {
+        setFont(size, bold);
+
+        const availableWidth =
+          contentWidth - indent * scale;
+
+        const lines = wrapText(text, availableWidth);
+
+        const lineHeight =
+          size * scale * 0.3528 * 1.5;
+
+        for (const line of lines) {
+          ensureSpace(lineHeight);
+
+          setFont(size, bold);
+          ctx.textAlign = align;
+
+          const x =
+            align === "center"
+              ? width / 2
+              : margin + indent * scale;
+
+          ctx.fillText(line, x, y);
+
+          y += lineHeight;
+        }
+
+        ctx.textAlign = "left";
+        y += spacing * scale;
+      };
+
+      clearPage();
+
+      /* =============================
+         UNIVERSITY HEADER
+      ============================= */
+
+      if (headerImageUrl) {
+        try {
+          const img = new Image();
+          img.crossOrigin = "Anonymous";
+
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = headerImageUrl;
+          });
+
+          const maxImageWidth = contentWidth;
+          const maxImageHeight = 40 * scale;
+
+          const ratio = Math.min(
+            maxImageWidth / img.naturalWidth,
+            maxImageHeight / img.naturalHeight
+          );
+
+          const imageWidth =
+            img.naturalWidth * ratio;
+
+          const imageHeight =
+            img.naturalHeight * ratio;
+
+          ctx.drawImage(
+            img,
+            (width - imageWidth) / 2,
+            y,
+            imageWidth,
+            imageHeight
+          );
+
+          y += imageHeight + 8 * scale;
+
+        } catch (error) {
+          console.error(
+            "University header loading failed:",
+            error
+          );
+        }
+      }
+
+      /* =============================
+         EXAM TITLE
+      ============================= */
+
+      writeText(exam.title, {
+        size: 18,
+        bold: true,
+        align: "center",
+        spacing: 5,
+      });
+
+      /* =============================
+         EXAM INFORMATION
+      ============================= */
+
+      const totalMarks = exam.questions.reduce(
+        (sum, q) => sum + Number(q.marks || 0),
+        0
+      );
+
+      const typeLabel =
+        exam.type === "quiz"
+          ? "Quiz"
+          : "Descriptive";
+
+      writeText(
+        `Duration: ${exam.duration} minutes`,
+        {
+          size: 11,
+          align: "center",
+          spacing: 1,
+        }
+      );
+
+      writeText(
+        `Type: ${typeLabel}     |     Total Marks: ${totalMarks}`,
+        {
+          size: 11,
+          bold: true,
+          align: "center",
+          spacing: 4,
+        }
+      );
+
+      ctx.strokeStyle = "#555555";
+      ctx.lineWidth = 1.5;
+
+      ctx.beginPath();
+      ctx.moveTo(margin, y);
+      ctx.lineTo(width - margin, y);
+      ctx.stroke();
+
+      y += 7 * scale;
+
+      /* =============================
+         QUESTIONS
+      ============================= */
+
+      exam.questions.forEach((q, index) => {
+        const questionText =
+          `${index + 1}. ${q.question} ` +
+          `(${q.marks} marks)`;
+
+        // Calculate space needed for the question
+        setFont(12, true);
+
+        const questionLines = wrapText(
+          questionText,
+          contentWidth
+        );
+
+        let requiredHeight =
+          questionLines.length *
+          12 * scale * 0.3528 * 1.5;
+
+        if (exam.type === "quiz") {
+          setFont(11);
+
+          (q.options || []).forEach((option, i) => {
+            const optionText =
+              `${String.fromCharCode(65 + i)}. ${option}`;
+
+            const optionLines = wrapText(
+              optionText,
+              contentWidth - 5 * scale
+            );
+
+            requiredHeight +=
+              optionLines.length *
+              11 * scale * 0.3528 * 1.5;
+
+            requiredHeight += 2 * scale;
+          });
+        }
+
+        if (exam.type === "descriptive") {
+          requiredHeight += 35 * scale;
+        }
+
+        requiredHeight += 8 * scale;
+
+        // Keep a complete question together when possible
+        if (
+          requiredHeight <= bottomLimit - margin
+        ) {
+          ensureSpace(requiredHeight);
+        }
+
+        writeText(questionText, {
+          size: 12,
+          bold: true,
+          spacing: 3,
+        });
+
+        /* QUIZ OPTIONS */
+
+        if (exam.type === "quiz") {
+          (q.options || []).forEach((option, i) => {
+            writeText(
+              `${String.fromCharCode(65 + i)}. ${option}`,
+              {
+                size: 11,
+                indent: 5,
+                spacing: 2,
+              }
+            );
+          });
+        }
+
+        /* DESCRIPTIVE ANSWER SPACE */
+
+        if (exam.type === "descriptive") {
+          const answerHeight =
+            Math.min(
+              60,
+              Math.max(20, Number(q.marks) * 4)
+            ) * scale;
+
+          ensureSpace(answerHeight + 4 * scale);
+
+          ctx.strokeStyle = "#aaaaaa";
+          ctx.lineWidth = 1;
+
+          ctx.strokeRect(
+            margin,
+            y,
+            contentWidth,
+            answerHeight
+          );
+
+          // Answer writing lines
+          for (
+            let lineY = y + 8 * scale;
+            lineY < y + answerHeight;
+            lineY += 8 * scale
+          ) {
+            ctx.beginPath();
+            ctx.moveTo(margin + 4 * scale, lineY);
+            ctx.lineTo(
+              width - margin - 4 * scale,
+              lineY
+            );
+            ctx.stroke();
+          }
+
+          y += answerHeight + 4 * scale;
+        }
+
+        y += 5 * scale;
+      });
+
+      /* =============================
+         SAVE PDF
+      ============================= */
+
+      savePage();
+
+      const safeTitle = String(
+        exam.title || "Question Paper"
+      ).replace(/[<>:"/\\|?*]/g, "_");
+
+      doc.save(`${safeTitle}.pdf`);
+
+    } catch (error) {
+      console.error("PDF generation failed:", error);
+      alert("Unable to download question paper.");
     }
-
-    if (exam.type === "descriptive") {
-
-      doc.rect(20, y, 170, 20);
-      y += 25;
-
-    }
-
-    y += 5;
-
-  });
-
-  doc.save(`${exam.title}.pdf`);
-};
+  };
   return (
 
     <div className="paper-container">
@@ -208,23 +490,23 @@ if (headerImageUrl) {
         <div className="paper-header">
 
           <img
-  src={headerImageUrl}
-  alt="University Header"
-  onError={(e) => {
-    console.error("Header image failed:", headerImageUrl);
-    e.currentTarget.style.display = "none";
-  }}
-/>
+            src={headerImageUrl}
+            alt="University Header"
+            onError={(e) => {
+              console.error("Header image failed:", headerImageUrl);
+              e.currentTarget.style.display = "none";
+            }}
+          />
 
         </div>
 
       )}
       <button
-  className="download-btn"
-  onClick={downloadPDF}
->
-  Download Question Paper
-</button>
+        className="download-btn"
+        onClick={downloadPDF}
+      >
+        Download Question Paper
+      </button>
 
       {/* EXAM TITLE */}
 

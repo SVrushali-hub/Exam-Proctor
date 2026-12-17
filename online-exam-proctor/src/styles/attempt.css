@@ -1,182 +1,389 @@
-.attempt-container{
-  width:850px;
-  margin:40px auto;
-  background:white;
-  padding:40px;
-  border-radius:8px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.1);
-  font-family:"Times New Roman",serif;
+/* =========================================
+   ATTEMPT PAGE
+========================================= */
+
+.attempt-container {
+  width: calc(100% - 32px);
+  max-width: 850px;
+  min-width: 0;
+  margin: 32px auto;
+  background: white;
+  padding: 32px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  font-family: "Times New Roman", serif;
+  box-sizing: border-box;
 }
 
-.attempt-header{
-  text-align:center;
+.attempt-container * {
+  box-sizing: border-box;
 }
 
-.student-info{
-  margin-top:10px;
-  display:flex;
-  justify-content:center;
-  gap:30px;
+.attempt-container .attempt-header {
+  text-align: center;
 }
 
-.questions-section{
-  margin-top:30px;
+.attempt-container .attempt-header h2 {
+  font-size: 26px;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
 }
 
-.question-card{
-  border:1px solid #ddd;
-  padding:20px;
-  margin-bottom:20px;
-  border-radius:6px;
+.attempt-container .student-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+  margin: 10px 0 18px;
 }
 
-.question-title{
-  font-weight:600;
-  margin-bottom:10px;
+.attempt-container .student-info p {
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
-.marks{
-  color:#666;
-  font-size:14px;
-  margin-left:10px;
+.attempt-container hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
 }
 
-.student-answer{
-  background:#f5f5f5;
-  padding:15px;
-  border-radius:4px;
-  margin-bottom:15px;
-  white-space:pre-wrap;
+.attempt-container .total-marks {
+  margin: 18px 0;
+  padding: 12px 16px;
+  background: #eff6ff;
+  color: #1e40af;
+  border-radius: 8px;
+  font-size: 16px;
 }
 
-.grading{
-  display:flex;
-  align-items:center;
-  gap:10px;
+/* =========================================
+   QUESTIONS AND ANSWERS
+========================================= */
+
+.attempt-container .questions-section {
+  margin-top: 24px;
 }
 
-.grading input{
-  width:80px;
-  padding:6px;
+.attempt-container .question-card {
+  width: 100%;
+  min-width: 0;
+  padding: 20px;
+  margin-bottom: 16px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  transform: none;
 }
 
-.save-btn{
-  margin-top:20px;
-  padding:12px 20px;
-  background:#16a34a;
-  color:white;
-  border:none;
-  border-radius:6px;
-  cursor:pointer;
-}
-.password-modal{
-  position:fixed;
-  top:0;
-  left:0;
-  width:100%;
-  height:100%;
-  background:rgba(0,0,0,0.4);
-  display:flex;
-  justify-content:center;
-  align-items:center;
+.attempt-container .question-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.6;
+  margin-bottom: 12px;
 }
 
-.password-box{
-  background:white;
-  padding:25px;
-  border-radius:6px;
-  text-align:center;
+.attempt-container .marks {
+  display: inline-block;
+  color: #666;
+  font-size: 14px;
+  margin-left: 8px;
 }
 
-.password-box input{
-    
-  width:200px;
-  padding:8px;
-  margin:10px 0;
+.attempt-container .student-answer {
+  background: #f5f5f5;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
-.backbtn{
-  margin-left:10px;
-  padding:12px 20px;
-  background:#6b7280;
-  color:white;
-  border:none;
-  border-radius:6px;
-  cursor:pointer;
-}
-.password-modal{
-  position:fixed;
-  top:0;
-  left:0;
-  width:100%;
-  height:100%;
-  background:rgba(0,0,0,0.4);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  z-index:999;
+.attempt-container .correct-answer {
+  background: #f0fdf4;
+  color: #166534;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
 }
 
-.password-box{
-  background:white;
-  padding:30px;
-  border-radius:8px;
-  width:300px;
-  text-align:center;
-  box-shadow:0 5px 20px rgba(0,0,0,0.2);
+.attempt-container .correct-text {
+  color: #15803d;
+  font-weight: 600;
 }
 
-.password-box input{
-  width:100%;
-  padding:8px;
-  margin-top:10px;
-  border:1px solid #ccc;
-  border-radius:4px;
+.attempt-container .wrong-text {
+  color: #dc2626;
+  font-weight: 600;
 }
 
-.password-actions{
-  margin-top:15px;
-  display:flex;
-  justify-content:space-between;
+/* =========================================
+   TEACHER GRADING
+========================================= */
+
+.attempt-container .grading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
-.confirm-btn{
-  background:#16a34a;
-  color:white;
-  border:none;
-  padding:8px 14px;
-  border-radius:4px;
-  cursor:pointer;
+.attempt-container .grading label {
+  font-size: 15px;
+  font-weight: 500;
 }
 
-.confirm-btn:disabled{
-  opacity:0.6;
-  cursor:not-allowed;
+.attempt-container .grading input {
+  width: 85px;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 8px;
+  font-size: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
 }
 
-.cancel-btn{
-  background:#ef4444;
-  color:white;
-  border:none;
-  padding:8px 14px;
-  border-radius:4px;
-  cursor:pointer;
+/* =========================================
+   COMPACT BUTTONS
+========================================= */
+
+.attempt-container .save-btn,
+.attempt-container .backbtn {
+  width: auto;
+  min-height: 36px;
+  padding: 8px 16px;
+  margin: 10px 8px 0 0;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.error-text{
-  color:red;
-  font-size:13px;
-  margin-top:8px;
+.attempt-container .save-btn {
+  background: #16a34a;
 }
 
-@keyframes shake{
-  0%{transform:translateX(0);}
-  25%{transform:translateX(-5px);}
-  50%{transform:translateX(5px);}
-  75%{transform:translateX(-5px);}
-  100%{transform:translateX(0);}
+.attempt-container .backbtn {
+  background: #6b7280;
 }
 
-.shake{
-  animation:shake 0.4s;
+.attempt-container .save-btn:disabled,
+.attempt-container .confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   PASSWORD CONFIRMATION MODAL
+========================================= */
+
+.attempt-container .password-modal {
+  position: fixed;
+  inset: 0;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.attempt-container .password-box {
+  width: 100%;
+  max-width: 340px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: white;
+  padding: 24px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+.attempt-container .password-box h3 {
+  font-size: 19px;
+  margin: 0 0 14px;
+}
+
+.attempt-container .password-box input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px;
+  font-size: 16px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.attempt-container .password-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.attempt-container .confirm-btn,
+.attempt-container .cancel-btn {
+  width: auto;
+  min-height: 36px;
+  padding: 8px 14px;
+  margin: 0;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.attempt-container .confirm-btn {
+  background: #16a34a;
+}
+
+.attempt-container .cancel-btn {
+  background: #ef4444;
+}
+
+.attempt-container .error-text {
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+@keyframes attemptPasswordShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+
+  25%, 75% {
+    transform: translateX(-5px);
+  }
+
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.attempt-container .shake {
+  animation: attemptPasswordShake 0.4s;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+  .attempt-container {
+    margin: 20px auto;
+    padding: 22px;
+  }
+
+  .attempt-container .attempt-header h2 {
+    font-size: 23px;
+  }
+
+  .attempt-container .question-card {
+    padding: 16px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  .attempt-container {
+    width: calc(100% - 20px);
+    margin: 12px auto;
+    padding: 14px;
+  }
+
+  .attempt-container .attempt-header h2 {
+    font-size: 20px;
+  }
+
+  .attempt-container .student-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .attempt-container .student-info p {
+    font-size: 14px;
+  }
+
+  .attempt-container .questions-section {
+    margin-top: 16px;
+  }
+
+  .attempt-container .question-card {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .attempt-container .question-title {
+    font-size: 16px;
+  }
+
+  .attempt-container .student-answer,
+  .attempt-container .correct-answer {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .attempt-container .password-box {
+    padding: 18px;
+  }
+
+  .attempt-container .save-btn,
+  .attempt-container .backbtn,
+  .attempt-container .confirm-btn,
+  .attempt-container .cancel-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+/* Fix grading label style */
+
+.attempt-container .grading label {
+  display: inline-block;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+/* Attempt result status */
+
+.attempt-container .status-pass {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.attempt-container .status-fail {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.attempt-container .status-pending {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.attempt-container .status-disqualified {
+  color: #991b1b;
+  font-weight: 600;
 }

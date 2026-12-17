@@ -3,7 +3,11 @@ import { useEffect, useState } from "react";
 import DashboardLayout from "../components/DashboardLayout";
 import { useNavigate } from "react-router-dom";
 import "../styles/studentResult.css"
-
+import "../styles/examResults.css";
+import {
+  getResultStatus,
+  getStatusClass
+} from "../utils/resultUtils";
 function StudentResults() {
 
   const [attempts, setAttempts] = useState([]);
@@ -15,38 +19,38 @@ function StudentResults() {
     fetchAttempts();
   }, []);
 
- const fetchAttempts = async () => {
+  const fetchAttempts = async () => {
 
-  try {
+    try {
 
-    const token = localStorage.getItem("token");
+      const token = localStorage.getItem("token");
 
-    const res = await fetch(
-      `${API_URL}/api/student/attempts`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`
+      const res = await fetch(
+        `${API_URL}/api/student/attempts`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
         }
-      }
-    );
+      );
 
-    if (!res.ok) {
-      console.log("Failed to fetch attempts");
+      if (!res.ok) {
+        console.log("Failed to fetch attempts");
+        setLoading(false);
+        return;
+      }
+
+      const data = await res.json();
+
+      setAttempts(data);
       setLoading(false);
-      return;
+
+    } catch (err) {
+      console.log("Error fetching attempts:", err);
+      setLoading(false);
     }
 
-    const data = await res.json();
-
-    setAttempts(data);
-    setLoading(false);
-
-  } catch (err) {
-    console.log("Error fetching attempts:", err);
-    setLoading(false);
-  }
-
-};
+  };
 
   return (
 
@@ -58,73 +62,83 @@ function StudentResults() {
         <p>No exams attempted yet.</p>
       ) : (
 
-        <table className="results-table">
+        <div className="student-results-wrapper results-table-wrapper">
+          <table className="results-table">
 
-          <thead>
-            <tr>
-              <th>Exam</th>
-              <th>Score</th>
-              <th>Action</th>
-            </tr>
-          </thead>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Exam</th>
+                <th>Score</th>
+                <th>Action</th>
+              </tr>
+            </thead>
 
-          <tbody>
+            <tbody>
 
-{[...attempts]
-  .sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0))
-  .map((a, index) => {
+              {[...attempts]
+                .sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0))
+                .map((a, index) => {
 
-    const score = a.totalScore ?? 
-      Object.values(a.marksGiven || {}).reduce(
-        (sum, m) => sum + Number(m || 0),
-        0
-      );
+                  const score = a.totalScore ??
+                    Object.values(a.marksGiven || {}).reduce(
+                      (sum, m) => sum + Number(m || 0),
+                      0
+                    );
 
-    const totalMarks = a.examId?.questions?.reduce(
-      (sum, q) => sum + Number(q.marks || 0),
-      0
-    ) || 0;
+                  const totalMarks = a.examId?.questions?.reduce(
+                    (sum, q) => sum + Number(q.marks || 0),
+                    0
+                  ) || 0;
 
-    const percentage = totalMarks > 0
-      ? (score / totalMarks) * 100
-      : 0;
+                  const percentage = totalMarks > 0
+                    ? (score / totalMarks) * 100
+                    : 0;
 
-    const status = percentage >= 40 ? "Pass" : "Fail";
+                  // const status = percentage >= 40 ? "Pass" : "Fail";
+                  const status = getResultStatus(a);
 
-    return (
+                  return (
 
-      <tr key={a._id}>
+                    <tr key={a._id}>
 
-        <td>{index + 1}</td>
+                      <td>{index + 1}</td>
 
-        <td>{a.examId?.title || "Exam Deleted"}</td>
+                      <td>{a.examId?.title || "Exam Deleted"}</td>
 
-        <td>
-          {score} / {totalMarks}
-          <br />
-          <span className={status === "Pass" ? "status-pass" : "status-fail"}>
-            {status} ({percentage.toFixed(1)}%)
-          </span>
-        </td>
+                      <td>
+                        {status === "Pending"
+  ? "Not graded"
+  : `${score} / ${totalMarks}`}
+                        <br />
+                        <span className={getStatusClass(status)}>
+  {status}
 
-        <td>
-          <button
-            className="view-btn"
-            onClick={() => navigate(`/result/${a._id}`)}
-          >
-            View Details
-          </button>
-        </td>
+  {["Pass", "Fail"].includes(status) &&
+    totalMarks > 0 &&
+    ` (${percentage.toFixed(1)}%)`}
+</span>
+                      </td>
 
-      </tr>
+                      <td>
+                        <button
+                          className="view-btn"
+                          onClick={() => navigate(`/result/${a._id}`)}
+                        >
+                          View Details
+                        </button>
+                      </td>
 
-    );
+                    </tr>
 
-})}
+                  );
 
-</tbody>
+                })}
 
-        </table>
+            </tbody>
+
+          </table>
+        </div>
 
       )}
 

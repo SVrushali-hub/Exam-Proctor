@@ -1,61 +1,183 @@
-.results-container{
-  width:900px;
-  margin:40px auto;
-  background:white;
-  padding:30px;
-  border-radius:8px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.1);
+/* =========================================
+   TEACHER RESULTS PAGE
+========================================= */
+
+.results-container {
+  width: calc(100% - 32px);
+  max-width: 1000px;
+  min-width: 0;
+  margin: 32px auto;
+  background: white;
+  padding: 28px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
 }
 
-.results-header{
-  text-align:center;
-  margin-bottom:20px;
+.results-header {
+  text-align: center;
+  margin-bottom: 20px;
 }
 
-.results-table{
-  width:100%;
-  border-collapse:collapse;
+.results-header h2 {
+  font-size: 24px;
+  color: #1e293b;
+  margin: 0;
 }
 
-.results-table th{
-  background:#f3f4f6;
-  padding:12px;
-  text-align:left;
-  font-weight:600;
+/* =========================================
+   RESPONSIVE TABLE
+========================================= */
+
+.results-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
 }
 
-.results-table td{
-  padding:12px;
-  border-bottom:1px solid #e5e7eb;
+.results-table-wrapper .results-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  background: white;
+  margin: 0;
 }
 
-.score-cell{
-  font-weight:600;
+.results-table-wrapper .results-table th {
+  background: #f3f4f6;
+  padding: 14px 12px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
 }
 
-.view-btn{
-  padding:6px 12px;
-  background:#3b82f6;
-  color:white;
-  border:none;
-  border-radius:4px;
-  cursor:pointer;
+.results-table-wrapper .results-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 14px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
 }
 
-.view-btn:hover{
-  background:#2563eb;
+.results-table-wrapper .results-table tr:last-child td {
+  border-bottom: none;
 }
 
-.violation-high{
-  color:red;
-  font-weight:600;
+.results-table-wrapper .results-table tbody tr:hover {
+  background: #f8fafc;
 }
 
-.violation-normal{
-  color:#555;
+.results-table-wrapper .score-cell {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.no-results{
-  text-align:center;
-  margin-top:30px;
+/* =========================================
+   COMPACT BUTTONS
+========================================= */
+
+.results-table-wrapper .view-btn {
+  width: auto;
+  min-height: 36px;
+  padding: 8px 14px;
+  margin: 0;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.results-table-wrapper .view-btn:hover {
+  background: #2563eb;
+}
+
+/* =========================================
+   STATUS AND VIOLATIONS
+========================================= */
+
+.results-table-wrapper .status-pass {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.results-table-wrapper .status-fail {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.results-table-wrapper .status-pending {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.results-table-wrapper .status-disqualified {
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.results-table-wrapper .violation-high {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.results-table-wrapper .violation-normal {
+  color: #555;
+}
+
+.results-container .no-results {
+  text-align: center;
+  margin-top: 30px;
+  color: #64748b;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+  .results-container {
+    margin: 20px auto;
+    padding: 18px;
+  }
+
+  .results-header h2 {
+    font-size: 21px;
+  }
+
+  .results-table-wrapper .results-table th,
+  .results-table-wrapper .results-table td {
+    padding: 12px 10px;
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  .results-container {
+    width: calc(100% - 20px);
+    margin: 12px auto;
+    padding: 12px;
+  }
+
+  .results-header h2 {
+    font-size: 19px;
+  }
+
+  .results-table-wrapper .view-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
 }

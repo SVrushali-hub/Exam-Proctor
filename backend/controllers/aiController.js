@@ -1,194 +1,257 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
-const Exam = require("../models/Exam");
+const Class = require("../models/Class");
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-exports.generateAndSavePaper = async (req, res) => {
+exports.generatePaper = async (req, res) => {
   try {
-    const { subject, topic, difficulty, count, type, classCode, title, duration } = req.body;
-    // Calculate a safe limit: (Number of questions * average tokens) + a small buffer
-    const safeLimit = Math.min((count * 250), 4096);
-    // 1. Initialize the model with your generationConfig
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash-lite",
-      generationConfig: {
-        temperature: 1.0,      // As per your format
-        maxOutputTokens: safeLimit, // Dynamically set
-        responseMimeType: "application/json" // Forces JSON structure
-      },
-    });
-
-    // 2. Define the prompt text based on your logic
-    let promptText = "";
-    if (type === "quiz") {
-      promptText = `Generate a JSON array of exactly ${count} multiple-choice questions. 
-      Format: [{"question": "string", "options": ["A", "B", "C", "D"], "correctAnswer": 0, "type": "quiz"}]
-      Subject: ${subject}, Topic: ${topic}, Difficulty: ${difficulty}. 
-      Return ONLY the JSON array.`;
-    } else {
-      promptText = `Generate a JSON array of exactly ${count} descriptive questions. 
-      Format: [{"question": "string", "answerText": "string", "type": "descriptive"}]
-      Subject: ${subject}, Topic: ${topic}, Difficulty: ${difficulty}. 
-      Return ONLY the JSON array.`;
+    if (req.user.role !== "teacher") {
+      return res.status(403).json({
+        message: "Only teachers can generate examinations"
+      });
     }
 
-    // 3. Integrate the "contents" format structure
-    // The SDK's generateContent method accepts the "contents" array directly
+    const {
+      subject,
+      topic,
+      difficulty,
+      count,
+      type,
+      classCode,
+      marks
+    } = req.body;
+
+    if (
+      typeof subject !== "string" ||
+      !subject.trim() ||
+      typeof topic !== "string" ||
+      !topic.trim() ||
+      typeof classCode !== "string" ||
+      !classCode.trim()
+    ) {
+      return res.status(400).json({
+        message: "Subject, topic and classroom are required"
+      });
+    }
+
+    if (!["quiz", "descriptive"].includes(type)) {
+      return res.status(400).json({
+        message: "Invalid examination type"
+      });
+    }
+
+    if (!["easy", "medium", "hard"].includes(difficulty)) {
+      return res.status(400).json({
+        message: "Invalid difficulty"
+      });
+    }
+
+    const questionCount = Number(count);
+
+    if (
+      !Number.isInteger(questionCount) ||
+      questionCount < 1 ||
+      questionCount > 30
+    ) {
+      return res.status(400).json({
+        message: "Number of questions must be between 1 and 30"
+      });
+    }
+
+    if (
+      !Array.isArray(marks) ||
+      marks.length !== questionCount ||
+      marks.some(
+        (mark) =>
+          typeof mark !== "number" ||
+          !Number.isFinite(mark) ||
+          mark <= 0 ||
+          mark > 100
+      )
+    ) {
+      return res.status(400).json({
+        message: "Assign valid marks to every question"
+      });
+    }
+
+    // Verify classroom ownership
+    const classroom = await Class.findOne({
+      code: classCode,
+      teacher: req.user.id
+    });
+
+    if (!classroom) {
+      return res.status(403).json({
+        message: "You are not authorized to generate this exam"
+      });
+    }
+
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(503).json({
+        message: "AI service is not configured"
+      });
+    }
+
+    const genAI = new GoogleGenerativeAI(
+      process.env.GEMINI_API_KEY
+    );
+
+    const model = genAI.getGenerativeModel({
+      model: "gemini-3.5-flash-lite",
+      generationConfig: {
+        temperature: 0.7,
+        maxOutputTokens: 8192,
+        responseMimeType: "application/json"
+      }
+    });
+
+    const marksDistribution = marks
+      .map(
+        (mark, index) =>
+          `Question ${index + 1}: ${mark} marks`
+      )
+      .join("\n");
+
+    const format =
+      type === "quiz"
+        ? `[
+          {
+            "question": "Question text",
+            "options": ["A", "B", "C", "D"],
+            "correctAnswer": 0
+          }
+        ]`
+        : `[
+          {
+            "question": "Question text"
+          }
+        ]`;
+
+    const prompt = `
+Generate an academic examination question paper.
+
+Subject: ${subject}
+Topic: ${topic}
+Difficulty: ${difficulty}
+Examination type: ${type}
+Number of questions: ${questionCount}
+
+MARKS DISTRIBUTION:
+${marksDistribution}
+
+RULES:
+1. Generate exactly ${questionCount} questions.
+2. Follow the assigned marks distribution in order.
+3. Match question depth and expected answer length
+   to the marks assigned.
+4. Low-mark descriptive questions should require
+   short answers.
+5. High-mark descriptive questions should require
+   detailed explanations, analysis or applications.
+6. Avoid duplicate questions.
+7. Stay relevant to the subject and topic.
+8. For quiz questions, provide exactly four options
+   and one correct answer.
+9. correctAnswer must be a zero-based integer
+   between 0 and 3.
+10. Return only a valid JSON array.
+11. Do not include explanations or model answers.
+
+JSON FORMAT:
+${format}
+`;
+
     const result = await model.generateContent({
       contents: [
         {
           role: "user",
-          parts: [{ text: promptText }]
+          parts: [{ text: prompt }]
         }
       ]
     });
 
-    // --- Processing Response ---
-    if (!result || !result.response) {
-      throw new Error("No response received from Google AI");
+    const generated = JSON.parse(
+      result.response.text()
+    );
+
+    if (
+      !Array.isArray(generated) ||
+      generated.length !== questionCount
+    ) {
+      return res.status(502).json({
+        message: "AI returned an incorrect number of questions. Please regenerate."
+      });
     }
 
-    const text = result.response.text();
-    
-    // Robust Cleaning: Extract anything between [ and ]
-    const jsonMatch = text.match(/\[[\s\S]*\]/);
-    if (!jsonMatch) throw new Error("No JSON array found in response");
-    
-    const questions = JSON.parse(jsonMatch[0]);
+    // Validate AI output and enforce teacher-assigned marks
+    const questions = generated.map((q, index) => {
+      if (
+        !q ||
+        typeof q.question !== "string" ||
+        !q.question.trim()
+      ) {
+        throw new Error("Invalid AI question");
+      }
 
-    // Save to Database
-    const exam = await Exam.create({
-      title,
-      duration,
-      type,
-      classCode,
-      questions
+      if (type === "quiz") {
+        if (
+          !Array.isArray(q.options) ||
+          q.options.length !== 4 ||
+          q.options.some(
+            (option) =>
+              typeof option !== "string" ||
+              !option.trim()
+          ) ||
+          new Set(
+            q.options.map((option) =>
+              option.trim().toLowerCase()
+            )
+          ).size !== 4 ||
+          !Number.isInteger(q.correctAnswer) ||
+          q.correctAnswer < 0 ||
+          q.correctAnswer > 3
+        ) {
+          throw new Error("Invalid AI quiz options");
+        }
+
+        return {
+          question: q.question.trim(),
+          options: q.options.map((option) => option.trim()),
+          correctAnswer: q.correctAnswer,
+          marks: marks[index]
+        };
+      }
+
+      return {
+        question: q.question.trim(),
+        options: [],
+        correctAnswer: null,
+        marks: marks[index]
+      };
     });
 
-    res.json({ message: "AI Exam Created Successfully", exam });
+    // Return draft only — do not save to MongoDB
+    return res.json({
+      message: "Questions generated successfully",
+      questions,
+      totalMarks: marks.reduce(
+        (sum, mark) => sum + mark,
+        0
+      )
+    });
 
-  } catch (err) {
-    console.error("AI SERVER ERROR:", err);
-    res.status(500).json({ message: "Internal Server Error", error: err.message });
+  } catch (error) {
+    console.error(
+      "AI GENERATION ERROR:",
+      error.status || error.name
+    );
+
+    if (error.status === 429) {
+      return res.status(429).json({
+        message: "AI usage limit reached. Please try again later."
+      });
+    }
+
+    return res.status(502).json({
+      message: "Unable to generate questions. Please try again."
+    });
   }
 };
-
-
-// const { GoogleGenerativeAI } = require("@google/generative-ai");
-// const Exam = require("../models/Exam");
-
-// const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-// exports.generateAndSavePaper = async (req, res) => {
-//   try {
-//     const {
-//       subject,
-//       topic,
-//       difficulty,
-//       count,
-//       type,
-//       classCode,
-//       title,
-//       duration
-//     } = req.body;
-
-//     // ✅ ONLY WORKING MODEL FOR YOUR SETUP
-//     const model = genAI.getGenerativeModel({
-//       model: "gemini-pro"
-//     });
-
-//     let prompt = "";
-
-//     // ================= QUIZ =================
-//     if (type === "quiz") {
-//       prompt = `
-// Generate ${count} MCQ questions in JSON format.
-
-// [
-//   {
-//     "question": "string",
-//     "options": ["A", "B", "C", "D"],
-//     "correctAnswer": 0,
-//     "type": "quiz"
-//   }
-// ]
-
-// RULES:
-// - Return ONLY JSON array
-// - No explanation
-// - No extra text
-
-// Subject: ${subject}
-// Topic: ${topic}
-// Difficulty: ${difficulty}
-// `;
-//     }
-
-//     // ================= DESCRIPTIVE =================
-//     else {
-//       prompt = `
-// Generate ${count} descriptive questions in JSON format.
-
-// [
-//   {
-//     "question": "string",
-//     "answerText": "string",
-//     "type": "descriptive"
-//   }
-// ]
-
-// RULES:
-// - Return ONLY JSON array
-// - No explanation
-// - No extra text
-
-// Subject: ${subject}
-// Topic: ${topic}
-// Difficulty: ${difficulty}
-// `;
-//     }
-
-//     // ✅ CORRECT CALL (IMPORTANT)
-//     const result = await model.generateContent(prompt);
-
-//     let text = result.response.text();
-
-//     console.log("RAW AI OUTPUT:\n", text);
-
-//     // ✅ CLEAN JSON
-//     const match = text.match(/\[.*\]/s);
-//     text = match ? match[0] : text;
-
-//     let questions;
-
-//     try {
-//       questions = JSON.parse(text);
-//     } catch (err) {
-//       return res.status(500).json({
-//         message: "Invalid JSON from AI",
-//         raw: text
-//       });
-//     }
-
-//     // ✅ SAVE TO DB
-//     const exam = await Exam.create({
-//       title,
-//       duration,
-//       type,
-//       classCode,
-//       questions
-//     });
-
-//     res.json({
-//       message: "AI Exam Created Successfully",
-//       exam
-//     });
-
-//   } catch (err) {
-//     console.error("AI ERROR:", err);
-
-//     res.status(500).json({
-//       message: err.message || "AI generation failed"
-//     });
-//   }
-// };

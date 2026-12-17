@@ -1,38 +1,57 @@
 ﻿import { API_URL } from "../config";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import "../styles/attempt.css";
-
+import {
+  getResultStatus,
+  getStatusClass,
+  getAnswerText
+} from "../utils/resultUtils";
 function StudentAttemptView() {
 
   const { attemptId } = useParams();
-
+  const navigate = useNavigate();
   const [attempt, setAttempt] = useState(null);
-
+  const [error, setError] = useState("");
   useEffect(() => {
     fetchAttempt();
-  }, []);
+  }, [attemptId]);
 
   const fetchAttempt = async () => {
+    try {
+      const res = await fetch(
+        `${API_URL}/api/exams/attempt/${attemptId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        }
+      );
 
-    const res = await fetch(
-      `${API_URL}/api/exams/attempt/${attemptId}`
-    );
+      if (!res.ok) {
+        throw new Error("Failed to fetch attempt");
+      }
 
-    const data = await res.json();
-    setAttempt(data);
+      const data = await res.json();
+      setAttempt(data);
+
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
-  if (!attempt) return <p>Loading...</p>;
+  if (!attempt) {
+    return <p>{error || "Loading..."}</p>;
+  }
 
   const exam = attempt.examId;
-
+  const status = getResultStatus(attempt);
   const totalMarks = exam.questions.reduce(
     (sum, q) => sum + Number(q.marks || 0),
     0
   );
 
-  const score = attempt.totalScore ?? 
+  const score = attempt.totalScore ??
     Object.values(attempt.marksGiven || {}).reduce(
       (sum, m) => sum + Number(m || 0),
       0
@@ -46,8 +65,23 @@ function StudentAttemptView() {
         <h2>{exam.title}</h2>
 
         <div className="student-info">
-          <p><b>Score:</b> {score} / {totalMarks}</p>
-          <p><b>Violations:</b> {attempt.violations}</p>
+          <p>
+            <b>Score:</b>{" "}
+            {status === "Pending"
+              ? "Not graded"
+              : `${score} / ${totalMarks}`}
+          </p>
+
+          <p>
+            <b>Status:</b>{" "}
+            <span className={getStatusClass(status)}>
+              {status}
+            </span>
+          </p>
+
+          <p>
+            <b>Violations:</b> {attempt.violations}
+          </p>
         </div>
       </div>
 
@@ -57,12 +91,17 @@ function StudentAttemptView() {
 
         {exam.questions.map((q, index) => {
 
-          const studentAnswer = attempt.answers[index];
+          const studentAnswer = attempt.answers?.[index];
+
+          const hasAnswer =
+            studentAnswer !== undefined &&
+            studentAnswer !== null &&
+            studentAnswer !== "";
 
           const isCorrect =
             exam.type === "quiz" &&
-            studentAnswer === q.correctAnswer;
-
+            hasAnswer &&
+            Number(studentAnswer) === Number(q.correctAnswer);
           return (
 
             <div key={index} className="question-card">
@@ -76,8 +115,17 @@ function StudentAttemptView() {
 
               {/* Student Answer */}
               <div className="student-answer">
-                <b>Your Answer:</b> {studentAnswer ?? "No answer"}
+                <b>Your Answer:</b>{" "}
+                {getAnswerText(q, studentAnswer, exam.type)}
               </div>
+
+              {exam.type === "descriptive" &&
+                attempt.marksGiven?.[index] != null && (
+                  <div className="correct-answer">
+                    <b>Marks Awarded:</b>{" "}
+                    {attempt.marksGiven[index]} / {q.marks}
+                  </div>
+                )}
 
               {/* Quiz correct answer */}
               {exam.type === "quiz" && (
@@ -88,8 +136,11 @@ function StudentAttemptView() {
 
                   <div className={
                     isCorrect ? "correct-text" : "wrong-text"
-                  }>
-                    {isCorrect ? "✔ Correct" : "✖ Wrong"}
+                  }>{!hasAnswer
+                    ? "Not answered"
+                    : isCorrect
+                      ? "✔ Correct"
+                      : "✖ Wrong"}
                   </div>
                 </>
               )}
@@ -101,7 +152,12 @@ function StudentAttemptView() {
         })}
 
       </div>
-
+<button
+  className="backbtn"
+  onClick={() => navigate("/student/results")}
+>
+  Back
+</button>
     </div>
 
   );

@@ -1,8 +1,14 @@
 const express = require("express");
 const router = express.Router();
 
-const { generateAndSavePaper } = require("../controllers/aiController");
+const {
+  generatePaper
+} = require("../controllers/aiController");
 
-router.post("/generate-save", generateAndSavePaper);
+const {
+  protect
+} = require("../middleware/authMiddleware");
+
+router.post("/generate", protect, generatePaper);
 
 module.exports = router;

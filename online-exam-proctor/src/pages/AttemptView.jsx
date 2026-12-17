@@ -2,6 +2,12 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../styles/attempt.css";
+import {
+  getResultStatus,
+  getStatusClass,
+  getAnswerText,
+  hasSavedGrades
+} from "../utils/resultUtils";
 
 function AttemptView() {
 
@@ -21,23 +27,40 @@ function AttemptView() {
   }, [attemptId]);
 
   const fetchAttempt = async () => {
-    const res = await fetch(
-      `${API_URL}/api/exams/attempt/${attemptId}`
-    );
+    try {
+      const res = await fetch(
+        `${API_URL}/api/exams/attempt/${attemptId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        }
+      );
 
-    if (!res.ok) {
-      console.error("Failed to fetch attempt");
-      return;
+      if (!res.ok) {
+        throw new Error("Failed to fetch attempt");
+      }
+
+      const data = await res.json();
+
+      setAttempt(data);
+      setMarks({ ...(data.marksGiven || {}) });
+
+    } catch (err) {
+      console.error(err.message);
+      setError(err.message);
     }
-
-    const data = await res.json();
-    setAttempt(data);
   };
 
   const exam = attempt?.examId;
 
   const isDescriptive = exam?.type === "descriptive";
+  const canGrade =
+    isDescriptive && !attempt?.cheatingFlag;
 
+  const status = attempt
+    ? getResultStatus(attempt)
+    : "Pending";
   // ✅ Total allowed marks
   const totalAllowedMarks = exam
     ? exam.questions.reduce((sum, q) => sum + Number(q.marks || 0), 0)
@@ -49,47 +72,153 @@ function AttemptView() {
     0
   );
 
-const handleMarksChange = (qIndex, value) => {
+  // const handleMarksChange = (qIndex, value) => {
 
-  const maxMarks = Number(exam.questions[qIndex]?.marks || 0);
+  //   const maxMarks = Number(exam.questions[qIndex]?.marks || 0);
 
-  if (value > maxMarks) {
-    alert(`Max allowed is ${maxMarks}`);
-    return;
-  }
+  //   if (value > maxMarks) {
+  //     alert(`Max allowed is ${maxMarks}`);
+  //     return;
+  //   }
 
-  if (value < 0) {
-    alert("Marks cannot be negative");
-    return;
-  }
+  //   if (value < 0) {
+  //     alert("Marks cannot be negative");
+  //     return;
+  //   }
 
-  const updatedMarks = {
-    ...marks,
-    [qIndex]: value
-  };
+  //   const updatedMarks = {
+  //     ...marks,
+  //     [qIndex]: value
+  //   };
 
-  const total = Object.values(updatedMarks).reduce(
-    (sum, m) => sum + Number(m || 0),
-    0
-  );
+  //   const total = Object.values(updatedMarks).reduce(
+  //     (sum, m) => sum + Number(m || 0),
+  //     0
+  //   );
 
-  if (total > totalAllowedMarks) {
-    alert(`Total marks cannot exceed ${totalAllowedMarks}`);
-    return;
-  }
+  //   if (total > totalAllowedMarks) {
+  //     alert(`Total marks cannot exceed ${totalAllowedMarks}`);
+  //     return;
+  //   }
 
-  setMarks(updatedMarks);
-};
+  //   setMarks(updatedMarks);
+  // };
+  const handleMarksChange = (qIndex, value) => {
+    const maxMarks = Number(
+      exam.questions[qIndex]?.marks || 0
+    );
 
-  const saveMarks = async () => {
-
-    if (!isDescriptive) {
-      alert("Manual grading is only allowed for descriptive exams");
+    if (value === "") {
+      setMarks(prev => ({
+        ...prev,
+        [qIndex]: ""
+      }));
       return;
     }
 
-    if (Object.keys(marks).length === 0) {
-      alert("Please enter marks before saving");
+    const numericValue = Number(value);
+
+    if (
+      !Number.isFinite(numericValue) ||
+      numericValue < 0 ||
+      numericValue > maxMarks
+    ) {
+      alert(`Marks must be between 0 and ${maxMarks}`);
+      return;
+    }
+
+    setMarks(prev => ({
+      ...prev,
+      [qIndex]: numericValue
+    }));
+  };
+  // const saveMarks = async () => {
+
+  //   if (!isDescriptive) {
+  //     alert("Manual grading is only allowed for descriptive exams");
+  //     return;
+  //   }
+
+  //   if (Object.keys(marks).length === 0) {
+  //     alert("Please enter marks before saving");
+  //     return;
+  //   }
+
+  //   if (totalGivenMarks > totalAllowedMarks) {
+  //     alert(`Total marks cannot exceed ${totalAllowedMarks}`);
+  //     return;
+  //   }
+
+  //   setLoading(true);
+  //   setError("");
+
+  //   try {
+
+  //     const token = localStorage.getItem("token");
+  //     // console.log("TOKEN:", token); // 🔍 DEBUG
+
+  //     const res = await fetch(
+  //       `${API_URL}/api/exams/grade`,
+  //       {
+  //         method: "POST",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${token}`
+  //         },
+  //         body: JSON.stringify({
+  //           attemptId,
+  //           marks,
+  //           password
+  //         })
+  //       }
+  //     );
+
+  //     const data = await res.json();
+
+  //     if (!res.ok) {
+
+  //       // ✅ Password required flow
+  //      if (res.status === 403 && data?.message?.includes("Password")) {
+  //         setShowPassword(true);
+  //         setLoading(false);
+  //         return;
+  //       }
+
+  //       setError(data.message || "Something went wrong");
+  //       setShake(true);
+
+  //       setTimeout(() => setShake(false), 500);
+  //       setLoading(false);
+  //       return;
+  //     }
+
+  //     alert("Marks saved successfully ✅");
+
+  //     setShowPassword(false);
+  //     setPassword("");
+  //     setMarks({});
+  //     setLoading(false);
+
+  //     // 🔄 Refresh updated data
+  //     fetchAttempt();
+
+  //   } catch (err) {
+  //     console.log(err);
+  //     setLoading(false);
+  //   }
+  // };
+  const saveMarks = async () => {
+    if (loading || !canGrade) return;
+
+    const missingMarks = exam.questions.some(
+      (_, index) =>
+        marks[index] === undefined ||
+        marks[index] === null ||
+        marks[index] === ""
+    );
+
+    if (missingMarks) {
+      alert("Please enter marks for every question.");
       return;
     }
 
@@ -98,21 +227,30 @@ const handleMarksChange = (qIndex, value) => {
       return;
     }
 
+    // Password required for editing saved grades
+    if (hasSavedGrades(attempt) && !showPassword) {
+      setPassword("");
+      setError("");
+      setShowPassword(true);
+      return;
+    }
+
+    if (showPassword && !password.trim()) {
+      setError("Please enter your password");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
     try {
-
-      const token = localStorage.getItem("token");
-      console.log("TOKEN:", token); // 🔍 DEBUG
-
       const res = await fetch(
         `${API_URL}/api/exams/grade`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
+            Authorization: `Bearer ${localStorage.getItem("token")}`
           },
           body: JSON.stringify({
             attemptId,
@@ -125,39 +263,52 @@ const handleMarksChange = (qIndex, value) => {
       const data = await res.json();
 
       if (!res.ok) {
-
-        // ✅ Password required flow
-       if (res.status === 403 && data?.message?.includes("Password")) {
+        if (
+          res.status === 403 &&
+          data.message === "Password required to change marks"
+        ) {
           setShowPassword(true);
-          setLoading(false);
           return;
         }
 
-        setError(data.message || "Something went wrong");
-        setShake(true);
+        setError(data.message || "Failed to save marks");
 
-        setTimeout(() => setShake(false), 500);
-        setLoading(false);
+        if (showPassword) {
+          setShake(true);
+          setTimeout(() => setShake(false), 500);
+        }
+
         return;
       }
 
-      alert("Marks saved successfully ✅");
-
       setShowPassword(false);
       setPassword("");
-      setMarks({});
-      setLoading(false);
 
-      // 🔄 Refresh updated data
-      fetchAttempt();
+      setAttempt(prev => ({
+        ...prev,
+        marksGiven: { ...marks },
+        totalScore: data.totalGiven,
+        resultStatus: data.resultStatus
+      }));
+
+      alert("Marks saved successfully");
+
+      await fetchAttempt();
 
     } catch (err) {
-      console.log(err);
+      setError("Unable to save marks. Please try again.");
+    } finally {
       setLoading(false);
     }
   };
+  // if (!attempt) return <p>Loading...</p>;
+ if (!attempt) {
+  return <p>{error || "Loading..."}</p>;
+}
 
-  if (!attempt) return <p>Loading...</p>;
+if (!exam) {
+  return <p>Exam not found.</p>;
+}
 
   return (
 
@@ -170,6 +321,12 @@ const handleMarksChange = (qIndex, value) => {
           <p><b>Student:</b> {attempt.studentId?.name}</p>
           <p><b>Violations:</b> {attempt.violations}</p>
           <p><b>Type:</b> {exam.type}</p>
+          <p>
+            <b>Status:</b>{" "}
+            <span className={getStatusClass(status)}>
+              {status}
+            </span>
+          </p>
         </div>
       </div>
 
@@ -195,36 +352,61 @@ const handleMarksChange = (qIndex, value) => {
               </span>
             </div>
 
-            <div className="student-answer">
+            {/* <div className="student-answer">
               {attempt.answers[index] || "No answer"}
+            </div> */}
+            <div className="student-answer">
+              <b>Student Answer:</b>{" "}
+              {getAnswerText(
+                q,
+                attempt.answers?.[index],
+                exam.type
+              )}
             </div>
 
+            {exam.type === "quiz" && (
+              <div className="correct-answer">
+                <b>Correct Answer:</b>{" "}
+                {q.options?.[q.correctAnswer]}
+              </div>
+            )}
             {/* ✅ Only show grading for descriptive */}
             {isDescriptive && (
               <div className="grading">
                 <label>Marks Given</label>
 
-                <input
+                {/* <input
                   type="number"
                   min="0"
                   max={q.marks}
-                  value={marks[index] || ""}
+                  value={marks[index] ?? ""}
                   onChange={(e) => {
-  const value = Number(e.target.value);
+                    const value = Number(e.target.value);
 
-  if (value > q.marks) {
-    alert(`Max allowed for this question is ${q.marks}`);
-    return;
+                    if (value > q.marks) {
+                      alert(`Max allowed for this question is ${q.marks}`);
+                      return;
+                    }
+
+                    if (value < 0) {
+                      alert("Marks cannot be negative");
+                      return;
+                    }
+
+                    handleMarksChange(index, value);
+                  }}
+                /> */}
+                <input
+  type="number"
+  min="0"
+  max={q.marks}
+  step="any"
+  value={marks[index] ?? ""}
+  onChange={(e) =>
+    handleMarksChange(index, e.target.value)
   }
-
-  if (value < 0) {
-    alert("Marks cannot be negative");
-    return;
-  }
-
-  handleMarksChange(index, value);
-}}
-                />
+  disabled={loading || !canGrade}
+/>
               </div>
             )}
 
@@ -233,14 +415,23 @@ const handleMarksChange = (qIndex, value) => {
         ))}
 
       </div>
-
-      {/* ✅ Save only for descriptive */}
-      {isDescriptive && (
-        <button className="save-btn" onClick={saveMarks}>
-          {loading ? "Saving..." : "Save Marks"}
-        </button>
-      )}
-      
+{error && !showPassword && (
+  <p className="error-text">{error}</p>
+)}
+ {/* Save or update marks */}
+{canGrade && (
+  <button
+    className="save-btn"
+    onClick={saveMarks}
+    disabled={loading}
+  >
+    {loading
+      ? "Saving..."
+      : hasSavedGrades(attempt)
+        ? "Update Marks"
+        : "Save Marks"}
+  </button>
+)}
       <button
         className="backbtn"
         onClick={() => navigate(-1)}
@@ -278,16 +469,17 @@ const handleMarksChange = (qIndex, value) => {
                 {loading ? "Verifying..." : "Confirm"}
               </button>
 
-              <button
-                className="cancel-btn"
-                onClick={() => {
-                  setShowPassword(false);
-                  setPassword("");
-                  setError("");
-                }}
-              >
-                Cancel
-              </button>
+             <button
+  className="cancel-btn"
+  disabled={loading}
+  onClick={() => {
+    setShowPassword(false);
+    setPassword("");
+    setError("");
+  }}
+>
+  Cancel
+</button>
 
             </div>
 
