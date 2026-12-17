@@ -230,8 +230,14 @@ function ExamPage() {
 
       const ctx = canvas.getContext("2d");
 
-      const width = video.videoWidth;
-      const height = video.videoHeight;
+      // const width = video.videoWidth;
+      // const height = video.videoHeight;
+      if (!video.videoWidth || !video.videoHeight) return;
+
+const width = video.videoWidth;
+const height = video.videoHeight;
+
+canvas.parentElement.style.aspectRatio = `${width} / ${height}`;
 
       canvas.width = width;
       canvas.height = height;
@@ -400,15 +406,23 @@ function ExamPage() {
           </div>
         ))}
 
-        <button onClick={handleSubmit} disabled={submitted}>
+        {/* <button onClick={handleSubmit} disabled={submitted}>
           {submitted ? "Submitting..." : "Submit Exam"}
-        </button>
+        </button> */}
+        <button
+  className="submit-btn"
+  onClick={handleSubmit}
+  disabled={submitted}
+>
+  {submitted ? "Submitting..." : "Submit Exam"}
+</button>
       </div>
 
       <div className="webcam-section">
         <h3>Live Monitoring</h3>
 
-        <div style={{ position: "relative", width: "640px", height: "480px" }}>
+        {/* <div style={{ position: "relative", width: "640px", height: "480px" }}> */}
+        <div className="webcam-container">
           <Webcam
             ref={webcamRef}
             audio={false}

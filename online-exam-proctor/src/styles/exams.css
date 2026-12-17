@@ -1,73 +1,137 @@
-.exams-container{
-  padding:30px;
+.exams-container {
+  padding: 24px;
+  min-width: 0;
 }
 
-.exams-title{
-  font-size:24px;
-  font-weight:600;
-  margin-bottom:20px;
+.exams-container > h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 16px;
 }
 
-.exam-card{
-  background:white;
-  border-radius:10px;
-  padding:20px;
-  margin-bottom:15px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  box-shadow:0 2px 10px rgba(0,0,0,0.06);
-  transition:0.2s;
+.exams-container .exam-card {
+  background: white;
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
 
-.exam-card:hover{
-  transform:translateY(-2px);
+.exams-container .exam-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.exam-info h3{
-  margin:0;
-  font-size:18px;
+.exams-container .exam-info h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
 }
 
-.exam-info p{
-  margin:4px 0;
-  color:#666;
+.exams-container .exam-info p {
+  margin: 4px 0;
+  color: #666;
+  font-size: 14px;
 }
 
-.start-btn{
-  background:#4a6cf7;
-  color:white;
-  border:none;
-  padding:8px 16px;
-  border-radius:6px;
-  cursor:pointer;
+.exams-container .teacher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
 }
 
-.start-btn:hover{
-  background:#3651d3;
+.exams-container .create-btn,
+.exams-container .start-btn,
+.exams-container .view-btn,
+.exams-container .results-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  width: auto;
+  margin: 0;
+  min-height: 36px;
 }
 
-.create-btn{
-  margin-bottom:20px;
-  background:#4a6cf7;
-  color:white;
-  border:none;
-  padding:10px 18px;
-  border-radius:6px;
-  cursor:pointer;
+.exams-container .create-btn {
+  background: #2563eb;
+  margin-bottom: 18px;
 }
 
-.teacher-actions{
-  display:flex;
-  gap:10px;
-  margin-top:10px;
+.exams-container .start-btn,
+.exams-container .view-btn {
+  background: #1976d2;
 }
 
-.results-btn{
-  background:#16a34a;
-  color:white;
-  border:none;
-  padding:8px 14px;
-  border-radius:6px;
-  cursor:pointer;
+.exams-container .results-btn {
+  background: #16a34a;
+}
+
+.exams-container .create-btn:hover,
+.exams-container .start-btn:hover,
+.exams-container .view-btn:hover {
+  background: #1e40af;
+}
+
+.exams-container .results-btn:hover {
+  background: #15803d;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .exams-container {
+    padding: 16px;
+  }
+
+  .exams-container > h2 {
+    font-size: 21px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .exams-container {
+    padding: 10px;
+  }
+
+  .exams-container > h2 {
+    font-size: 19px;
+    margin-bottom: 12px;
+  }
+
+  .exams-container .exam-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .exams-container .exam-info h3 {
+    font-size: 16px;
+  }
+
+  .exams-container .exam-info p {
+    font-size: 13px;
+  }
+
+  .exams-container .teacher-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .exams-container .create-btn,
+  .exams-container .start-btn,
+  .exams-container .view-btn,
+  .exams-container .results-btn {
+    font-size: 12px;
+    padding: 7px 12px;
+  }
 }

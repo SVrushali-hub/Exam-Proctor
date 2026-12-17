@@ -13,8 +13,8 @@ function Exams() {
   const [showModal, setShowModal] = useState(false);
 const role = localStorage.getItem("role")?.toLowerCase();
   const navigate = useNavigate();
-console.log("ROLE:", role);
-console.log("CODE:", code);
+// console.log("ROLE:", role);
+// console.log("CODE:", code);
 useEffect(() => {
   if (code) {
     fetchExams();

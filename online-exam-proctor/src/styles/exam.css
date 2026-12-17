@@ -612,3 +612,430 @@ button:hover {
 .view-btn:hover{
   background:#2f49c2;
 }
+/* =========================================
+   RESPONSIVE EXAMINATION INTERFACE
+========================================= */
+
+.exam-container,
+.exam-container *,
+.paper-container,
+.paper-container *,
+.start-screen {
+  box-sizing: border-box;
+}
+
+.exam-container {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 20px;
+  gap: 20px;
+}
+
+/* QUESTIONS SECTION */
+
+.exam-container .exam-section {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 20px;
+  overflow: visible;
+}
+
+/* STICKY EXAM HEADER */
+
+.exam-container .exam-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.exam-container .exam-header h2 {
+  min-width: 0;
+  font-size: clamp(18px, 3vw, 24px);
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.exam-container .exam-timer {
+  background: #111827;
+  color: white;
+  font-size: 15px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* QUESTION CARDS */
+
+.exam-container .question-card {
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+
+.exam-container .question-card:hover {
+  transform: none;
+}
+
+.exam-container .question-card label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.exam-container .question-card input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  flex-shrink: 0;
+}
+
+.exam-container .question-card textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 110px;
+  font-size: 16px;
+  padding: 10px;
+  resize: vertical;
+}
+
+/* COMPACT SUBMIT BUTTON */
+
+.exam-container .submit-btn {
+  display: inline-block;
+  width: auto;
+  min-height: 38px;
+  margin-top: 12px;
+  padding: 9px 16px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 14px;
+  border-radius: 7px;
+}
+
+.exam-container .submit-btn:hover {
+  background: #15803d;
+}
+
+.exam-container .submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE WEBCAM
+========================================= */
+
+.exam-container .webcam-section {
+  position: sticky;
+  top: 20px;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: 16px;
+  background: #111827;
+  color: #ffffff;
+  border-radius: 12px;
+  border: none;
+  align-self: start;
+}
+
+.exam-container .webcam-section h3 {
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+
+.exam-container .webcam-container {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000000;
+}
+
+.exam-container .webcam-container video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border: none;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.exam-container .webcam-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* =========================================
+   RESPONSIVE START SCREEN
+========================================= */
+
+.start-screen {
+  width: 100%;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 24px;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  color: #ffffff;
+}
+
+.start-screen h2 {
+  font-size: clamp(22px, 5vw, 32px);
+  overflow-wrap: anywhere;
+}
+
+.start-screen p {
+  font-size: 15px;
+}
+
+.start-screen .start-btn {
+  width: auto;
+  min-height: 40px;
+  padding: 10px 20px;
+  font-size: 14px;
+  background: #ffffff;
+  color: #4f46e5;
+}
+
+.start-screen .start-btn:hover {
+  background: #e0e7ff;
+}
+
+/* =========================================
+   RESPONSIVE QUESTION PAPER PREVIEW
+========================================= */
+
+.paper-container {
+  width: calc(100% - 32px);
+  max-width: 850px;
+  min-width: 0;
+  margin: 24px auto;
+  padding: clamp(16px, 4vw, 40px);
+  overflow-wrap: anywhere;
+}
+
+.paper-container .paper-header img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 120px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.paper-container .paper-title h1 {
+  font-size: clamp(22px, 4vw, 32px);
+  overflow-wrap: anywhere;
+}
+
+.paper-container .paper-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 24px;
+  font-size: 15px;
+}
+
+.paper-container .paper-question {
+  margin-top: 20px;
+}
+
+.paper-container .paper-question h3 {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.paper-container .marks {
+  font-size: 13px;
+  margin-left: 4px;
+}
+
+.paper-container .options {
+  padding-left: 18px;
+  font-size: 15px;
+}
+
+.paper-container .answer-box {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100px;
+}
+
+.paper-container .download-btn,
+.paper-container .back-btn {
+  width: auto;
+  min-height: 36px;
+  padding: 8px 14px;
+  font-size: 13px;
+  margin-left: 0;
+}
+
+.paper-container .download-btn {
+  background: #16a34a;
+}
+
+.paper-container .back-btn {
+  background: #2563eb;
+}
+
+/* =========================================
+   TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 900px) {
+  .exam-container {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .exam-container .webcam-section {
+    position: relative;
+    top: auto;
+    order: -1;
+  }
+
+  .exam-container .webcam-container {
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 480px) {
+  .exam-container {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .exam-container .exam-section {
+    padding: 12px;
+  }
+
+  .exam-container .exam-header h2 {
+    font-size: 18px;
+  }
+
+  .exam-container .exam-timer {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+
+  .exam-container .question-card {
+    padding: 12px;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+
+  .exam-container .question-card label {
+    font-size: 13px;
+    padding: 8px;
+  }
+
+  .exam-container .webcam-section {
+    padding: 12px;
+  }
+
+  .exam-container .webcam-section h3 {
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  .exam-container .webcam-container {
+    max-width: 200px;
+  }
+
+  .exam-container .submit-btn {
+    font-size: 13px;
+    padding: 8px 14px;
+  }
+
+  .paper-container {
+    width: calc(100% - 20px);
+    margin: 12px auto;
+    padding: 14px;
+  }
+
+  .paper-container .paper-info {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .paper-container .paper-question h3 {
+    font-size: 15px;
+  }
+
+  .paper-container .options {
+    font-size: 14px;
+  }
+
+  .paper-container .download-btn,
+  .paper-container .back-btn {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+}
+/* FIX AI DETECTION BOX ALIGNMENT */
+
+.exam-container .webcam-container {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+}
+
+.exam-container .webcam-container video,
+.exam-container .webcam-container canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  object-fit: fill;
+}
+
+.exam-container .webcam-overlay {
+  z-index: 2;
+  pointer-events: none;
+}
