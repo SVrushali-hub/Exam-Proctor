@@ -200,7 +200,18 @@ function Profile() {
       setError("Please enter a valid email address.");
       return;
     }
+    if (profile.role === "student") {
+  const rollNo = Number(safeData.rollNo);
 
+  if (
+    !/^\d+$/.test(safeData.rollNo) ||
+    !Number.isSafeInteger(rollNo) ||
+    rollNo <= 0
+  ) {
+    setError("Roll number must be a positive whole number.");
+    return;
+  }
+}
     const token = localStorage.getItem("token");
 
     try {
