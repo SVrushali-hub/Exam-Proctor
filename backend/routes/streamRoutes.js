@@ -3,6 +3,10 @@ const router = express.Router();
 
 const upload = require("../middleware/documentUpload");
 const { protect } = require("../middleware/authMiddleware");
+const {
+  requireClassAccess,
+} = require("../middleware/classAccess");
+
 const streamController = require("../controllers/streamController");
 
 // CREATE POST
@@ -13,7 +17,7 @@ router.post(
   (req, res, next) => {
     if (req.user.role !== "teacher") {
       return res.status(403).json({
-        message: "Only teachers can create posts"
+        message: "Only teachers can create posts",
       });
     }
 
@@ -24,7 +28,7 @@ router.post(
     upload.array("files", 5)(req, res, (err) => {
       if (err) {
         return res.status(400).json({
-          message: err.message
+          message: err.message,
         });
       }
 
@@ -32,11 +36,18 @@ router.post(
     });
   },
 
+  requireClassAccess((req) => req.body?.classCode),
+
   streamController.createPost
 );
 
 // GET POSTS
-router.get("/:classCode", streamController.getPosts);
+router.get(
+  "/:classCode",
+  protect,
+  requireClassAccess((req) => req.params.classCode),
+  streamController.getPosts
+);
 
 // ADD COMMENT
 router.post(

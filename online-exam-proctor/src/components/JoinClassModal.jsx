@@ -8,37 +8,53 @@ function JoinClassModal({ onClose, onJoin }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
     setError("");
+
+    const classCode = e.target.code.value
+      .trim()
+      .toUpperCase();
+
+    if (!/^[A-Z0-9]{6}$/.test(classCode)) {
+      setError("Enter a valid 6-character class code");
+      return;
+    }
+
     setLoading(true);
 
-    const classCode = e.target.code.value.trim().toUpperCase();
-
     try {
-      const res = await fetch(`${API_URL}/api/student/join`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({ code: classCode }),
-      });
+      const res = await fetch(
+        `${API_URL}/api/student/join`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({
+            code: classCode,
+          }),
+        }
+      );
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         setError(data.message || "Failed to join class");
-        setLoading(false);
         return;
       }
 
-      // ✅ Send real class data to dashboard
-      onJoin(data.class);
+      await onJoin(data);
       onClose();
+
     } catch {
-  setError("Server error. Try again.");
-} finally {
-  setLoading(false);
-}
+      setError("Server error. Try again.");
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -51,10 +67,15 @@ function JoinClassModal({ onClose, onJoin }) {
             type="text"
             name="code"
             placeholder="Enter Class Code"
+            disabled={loading}
             required
           />
 
-          {error && <p className="error-text">{error}</p>}
+          {error && (
+            <p className="error-text" role="alert">
+              {error}
+            </p>
+          )}
 
           <div className="modal-actions">
             <button
@@ -65,7 +86,12 @@ function JoinClassModal({ onClose, onJoin }) {
             >
               Cancel
             </button>
-            <button type="submit" className="btn create" disabled={loading}>
+
+            <button
+              type="submit"
+              className="btn create"
+              disabled={loading}
+            >
               {loading ? "Joining..." : "Join"}
             </button>
           </div>
@@ -76,4 +102,3 @@ function JoinClassModal({ onClose, onJoin }) {
 }
 
 export default JoinClassModal;
-

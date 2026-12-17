@@ -1,17 +1,39 @@
+import { useState } from "react";
 import "../styles/modal.css";
 
 function CreateClassModal({ onClose, onCreate }) {
-  const handleSubmit = (e) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const newClass = {
-      title: e.target.title.value,
-      subject: e.target.subject.value,   // ✅ ADD THIS
-      code: Math.random().toString(36).substring(2, 8).toUpperCase(),
-    };
+    if (loading) return;
 
-    onCreate(newClass);
-    onClose();
+    setError("");
+
+    const title = e.target.title.value.trim();
+    const subject = e.target.subject.value.trim();
+
+    if (!title || !subject) {
+      setError("Class name and subject are required");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await onCreate({
+        title,
+        subject,
+      });
+
+    } catch (err) {
+      setError(err.message || "Failed to create class");
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -24,6 +46,8 @@ function CreateClassModal({ onClose, onCreate }) {
             type="text"
             name="title"
             placeholder="Class Name (e.g. BE)"
+            maxLength={100}
+            disabled={loading}
             required
           />
 
@@ -31,14 +55,32 @@ function CreateClassModal({ onClose, onCreate }) {
             type="text"
             name="subject"
             placeholder="Subject (e.g. WebX)"
+            maxLength={100}
+            disabled={loading}
             required
           />
 
+          {error && (
+            <p className="error-text" role="alert">
+              {error}
+            </p>
+          )}
+
           <div className="modal-actions">
-            <button type="button" onClick={onClose}>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={loading}
+            >
               Cancel
             </button>
-            <button type="submit">Create</button>
+
+            <button
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? "Creating..." : "Create"}
+            </button>
           </div>
         </form>
       </div>

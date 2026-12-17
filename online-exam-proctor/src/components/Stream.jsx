@@ -2,15 +2,14 @@
 import {
   useState,
   useEffect,
-  useContext,
   useCallback
 } from "react";
 import TeacherPost from "./TeacherPost";
-import { AuthContext } from "../context/AuthContext.js";
+// import { AuthContext } from "../context/AuthContext.js";
 import "../styles/stream.css";
 function Stream({ user, code }) {
 
-  const { token } = useContext(AuthContext);
+  // const { token } = useContext(AuthContext);
 
   const [posts, setPosts] = useState([]);
   const [commentText, setCommentText] = useState({});
@@ -20,10 +19,14 @@ function Stream({ user, code }) {
 const fetchPosts = useCallback(async (signal) => {
   try {
     const res = await fetch(
-      `${API_URL}/api/stream/${code}`,
-      { signal }
-    );
-
+  `${API_URL}/api/stream/${encodeURIComponent(code)}`,
+  {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+    signal,
+  }
+);
     if (!res.ok) {
       throw new Error("Failed to fetch posts");
     }
@@ -35,9 +38,10 @@ const fetchPosts = useCallback(async (signal) => {
     setPosts(Array.isArray(data) ? data : []);
 
   } catch (err) {
-    if (err.name !== "AbortError") {
-      console.error("Stream error:", err);
-    }
+    if (!signal?.aborted && err.name !== "AbortError") {
+  console.error("Stream error:", err);
+  setPosts([]);
+}
   }
 }, [code]);
 
@@ -63,7 +67,7 @@ const addComment = async (postId) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify({ text }),
       }

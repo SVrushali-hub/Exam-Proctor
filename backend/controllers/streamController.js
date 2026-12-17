@@ -2,6 +2,11 @@ const StreamPost = require("../models/StreamPost");
 const cloudinary = require("../config/cloudinary");
 const path = require("path");
 
+const {
+  isValidId,
+  hasClassAccess,
+} = require("../middleware/classAccess");
+
 // UPLOAD ATTACHMENT TO CLOUDINARY
 const uploadAttachment = (file) => {
   return new Promise((resolve, reject) => {
@@ -56,10 +61,38 @@ exports.createPost = async (req, res) => {
       });
     }
 
-    const { classCode, title, content } = req.body;
+    const {
+  classCode,
+  title = "",
+  content = "",
+} = req.body || {};
 
-    const files = [];
+if (
+  typeof title !== "string" ||
+  typeof content !== "string"
+) {
+  return res.status(400).json({
+    message: "Invalid announcement content",
+  });
+}
 
+if (
+  !title.trim() &&
+  !content.trim() &&
+  !req.files?.length
+) {
+  return res.status(400).json({
+    message: "Announcement cannot be empty",
+  });
+}
+
+if (title.length > 200 || content.length > 10000) {
+  return res.status(400).json({
+    message: "Announcement exceeds the allowed length",
+  });
+}
+
+const files = [];
     for (const file of req.files || []) {
       const fileUrl = await uploadAttachment(file);
       files.push(fileUrl);
@@ -67,8 +100,8 @@ exports.createPost = async (req, res) => {
 
     const post = await StreamPost.create({
       classCode,
-      title,
-      content,
+title: title.trim(),
+content: content.trim(),
       files,
       authorId: req.user.id,
       authorName: req.user.name,
@@ -119,14 +152,24 @@ exports.addComment = async (req, res) => {
       });
     }
 
-    const { text } = req.body;
+    if (!isValidId(req.params.postId)) {
+  return res.status(400).json({
+    message: "Invalid post ID",
+  });
+}
+
+const { text } = req.body || {};
 
     if (typeof text !== "string" || !text.trim()) {
       return res.status(400).json({
         message: "Comment cannot be empty"
       });
     }
-
+if (text.length > 2000) {
+  return res.status(400).json({
+    message: "Comment exceeds the allowed length",
+  });
+}
     const post = await StreamPost.findById(
       req.params.postId
     );
@@ -136,7 +179,11 @@ exports.addComment = async (req, res) => {
         message: "Post not found"
       });
     }
-
+if (!(await hasClassAccess(post.classCode, req.user))) {
+  return res.status(403).json({
+    message: "Classroom access denied",
+  });
+}
     post.comments.push({
       userId: req.user.id,
       userName: req.user.name,

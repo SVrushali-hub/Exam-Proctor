@@ -21,35 +21,41 @@ function TeacherDashboard() {
      CREATE CLASS
      ========================= */
   const handleCreateClass = async (newClass) => {
-    const res = await fetch(`${API_URL}/api/teacher/classes`, {
+  const res = await fetch(
+    `${API_URL}/api/teacher/classes`,
+    {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify(newClass),
-    });
-
-    const data = await res.json();
-
-    if (res.ok) {
-      setClasses((prev) => [...prev, data]);
-      setShowModal(false);
-    } else {
-      alert(data.message);
     }
-  };
+  );
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(
+      data.message || "Failed to create classroom"
+    );
+  }
+
+  setClasses((prev) => [...prev, data]);
+  setShowModal(false);
+};
 
   /* =========================
      DELETE CLASS
      ========================= */
   const handleDeleteClass = async (classId) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this class?"
-    );
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this class?"
+  );
 
-    if (!confirmDelete) return;
+  if (!confirmDelete) return;
 
+  try {
     const res = await fetch(
       `${API_URL}/api/teacher/classes/${classId}`,
       {
@@ -60,32 +66,66 @@ function TeacherDashboard() {
       }
     );
 
-    if (res.ok) {
-      setClasses((prev) => prev.filter((cls) => cls._id !== classId));
-    } else {
-      const data = await res.json();
-      alert(data.message);
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      throw new Error(
+        data.message || "Failed to delete classroom"
+      );
     }
-  };
+
+    setClasses((prev) =>
+      prev.filter((cls) => cls._id !== classId)
+    );
+
+  } catch (error) {
+    console.error("Delete classroom error:", error);
+
+    alert(error.message || "Unable to delete classroom");
+  }
+};
 
   /* =========================
      LOAD CLASSES
      ========================= */
   useEffect(() => {
-    const fetchClasses = async () => {
-      const res = await fetch(`${API_URL}/api/teacher/classes`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
+  const controller = new AbortController();
+
+  const fetchClasses = async () => {
+    try {
+      const res = await fetch(
+        `${API_URL}/api/teacher/classes`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          signal: controller.signal,
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error("Failed to fetch classrooms");
+      }
 
       const data = await res.json();
-      setClasses(data.classes || []);
-    };
 
-    fetchClasses();
-  }, []);
+      if (controller.signal.aborted) return;
 
+      setClasses(
+        Array.isArray(data.classes) ? data.classes : []
+      );
+
+    } catch (error) {
+      if (controller.signal.aborted) return;
+
+      console.error("Teacher dashboard error:", error);
+    }
+  };
+
+  fetchClasses();
+
+  return () => controller.abort();
+}, []);
   return (
     <DashboardLayout title="Teacher Dashboard">
       {/* TOP BAR */}

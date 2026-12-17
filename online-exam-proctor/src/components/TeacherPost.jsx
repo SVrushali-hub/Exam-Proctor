@@ -1,11 +1,11 @@
 ﻿import { API_URL } from "../config";
-import { useState, useContext } from "react";
+import { useState } from "react";
 import { AuthContext } from "../context/AuthContext.js";
 import "../styles/stream.css";
 
 function TeacherPost({ classCode, refresh }) {
 
-  const { token } = useContext(AuthContext);
+  // const { token } = useContext(AuthContext);
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -30,7 +30,7 @@ function TeacherPost({ classCode, refresh }) {
       const res = await fetch(`${API_URL}/api/stream`, {
   method: "POST",
   headers: {
-    Authorization: `Bearer ${token}`
+    Authorization: `Bearer ${localStorage.getItem("token")}`
   },
   body: formData,
 });

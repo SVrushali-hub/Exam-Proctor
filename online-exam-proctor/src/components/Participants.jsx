@@ -4,18 +4,21 @@ import "../styles/participants.css";
 
 function Participants({ code }) {
 
-  const [teacher,setTeacher] = useState(null);
-  const [students,setStudents] = useState([]);
-  const [loading,setLoading] = useState(true);
+  const [teacher, setTeacher] = useState(null);
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-useEffect(() => {
+  useEffect(() => {
   const controller = new AbortController();
 
   const fetchParticipants = async () => {
     try {
       const res = await fetch(
-        `${API_URL}/api/classrooms/participants/${code}`,
+        `${API_URL}/api/classrooms/participants/${encodeURIComponent(code)}`,
         {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
           signal: controller.signal,
         }
       );
@@ -29,6 +32,7 @@ useEffect(() => {
       if (controller.signal.aborted) return;
 
       setTeacher(data.teacher);
+
       setStudents(
         Array.isArray(data.students) ? data.students : []
       );
@@ -39,6 +43,9 @@ useEffect(() => {
       if (controller.signal.aborted) return;
 
       console.error("Participants error:", err);
+
+      setTeacher(null);
+      setStudents([]);
       setLoading(false);
     }
   };
@@ -48,11 +55,11 @@ useEffect(() => {
   return () => controller.abort();
 }, [code]);
 
-  if(loading){
+  if (loading) {
     return <p>Loading participants...</p>;
   }
 
-  return(
+  return (
 
     <div className="participants-container">
 
@@ -87,7 +94,7 @@ useEffect(() => {
           Students ({students.length})
         </h3>
 
-        {students.map((s)=>(
+        {students.map((s) => (
 
           <div
             key={s._id}

@@ -9,7 +9,7 @@ const router = express.Router();
 // ================= STUDENT REGISTER =================
 router.post("/register/student", async (req, res) => {
   try {
-    console.log("👉 Student register:", req.body);
+    // console.log("👉 Student register:", req.body);
 
     const { name, email, password, rollNo, department } = req.body;
 
@@ -47,7 +47,7 @@ router.post("/register/student", async (req, res) => {
 // ================= TEACHER REGISTER =================
 router.post("/register/teacher", async (req, res) => {
   try {
-    console.log("👉 Teacher register:", req.body);
+    // console.log("👉 Teacher register:", req.body);
 
     const { name, email, password, employeeId, subject } = req.body;
 
