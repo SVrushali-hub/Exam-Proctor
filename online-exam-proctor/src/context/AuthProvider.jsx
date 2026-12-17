@@ -1,6 +1,5 @@
-
 import { useState } from "react";
-import { AuthContext } from "./AuthContext";
+import { AuthContext } from "./AuthContext.js";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
@@ -22,6 +21,8 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("user", JSON.stringify(userData));
     localStorage.setItem("role", userData.role);
     localStorage.setItem("token", tokenData);
+    localStorage.setItem("userId", userData.id);
+    localStorage.setItem("userName", userData.name);
   };
 
   const logout = () => {

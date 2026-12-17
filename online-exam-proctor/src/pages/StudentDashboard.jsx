@@ -5,14 +5,15 @@ import DashboardLayout from "../components/DashboardLayout";
 import ClassCard from "../components/ClassCard";
 import JoinClassModal from "../components/JoinClassModal";
 import "../styles/dashboard.css";
-
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext.js";
 function StudentDashboard() {
   const [showModal, setShowModal] = useState(false);
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
-
+const { logout } = useContext(AuthContext);
   // 🔒 Auth Guard
   useEffect(() => {
     if (!localStorage.getItem("token")) {
@@ -21,10 +22,10 @@ function StudentDashboard() {
   }, [navigate]);
 
   // 🔐 Logout
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate("/");
-  };
+const handleLogout = () => {
+  logout();
+  navigate("/", { replace: true });
+};
 
   // 📥 Fetch joined classes
   useEffect(() => {

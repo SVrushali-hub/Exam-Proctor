@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
 import "../styles/profile.css";
-
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext.js";
 async function readResponse(res) {
   const data = await res.json().catch(() => null);
 
@@ -31,7 +32,7 @@ function Profile() {
   const [imageFailed, setImageFailed] = useState(false);
 
   const navigate = useNavigate();
-
+const { logout } = useContext(AuthContext);
   /* FETCH PROFILE */
 
   useEffect(() => {
@@ -247,13 +248,9 @@ function Profile() {
   /* LOGOUT */
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userName");
-
-    navigate("/", { replace: true });
-  };
+  logout();
+  navigate("/", { replace: true });
+};
 
   /* LOADING STATE */
 

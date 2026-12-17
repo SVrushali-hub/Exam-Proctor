@@ -2,14 +2,16 @@ const mongoose = require("mongoose");
 
 const examAttemptSchema = new mongoose.Schema({
   examId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Exam",
-  },
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Exam",
+  required: true,
+},
 
-  studentId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Student",
-  },
+studentId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Student",
+  required: true,
+},
 
   answers: {
     type: Object,
@@ -57,5 +59,8 @@ const examAttemptSchema = new mongoose.Schema({
     default: "",
   },
 });
-
+examAttemptSchema.index(
+  { examId: 1, studentId: 1 },
+  { unique: true }
+);
 module.exports = mongoose.model("ExamAttempt", examAttemptSchema);

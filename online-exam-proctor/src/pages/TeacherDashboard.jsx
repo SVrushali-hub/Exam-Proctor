@@ -5,17 +5,19 @@ import DashboardLayout from "../components/DashboardLayout";
 import ClassCard from "../components/ClassCard";
 import CreateClassModal from "../components/CreateClassModal";
 import "../styles/dashboard.css";
-
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext.js";
 function TeacherDashboard() {
   const [showModal, setShowModal] = useState(false);
   const [classes, setClasses] = useState([]);
 
   const navigate = useNavigate();
+  const { logout } = useContext(AuthContext);
 
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate("/");
-  };
+const handleLogout = () => {
+  logout();
+  navigate("/", { replace: true });
+};
 
   /* =========================
      CREATE CLASS

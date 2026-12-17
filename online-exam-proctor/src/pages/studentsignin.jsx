@@ -1,11 +1,12 @@
 ﻿import { API_URL } from "../config";
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
+import { AuthContext } from "../context/AuthContext.js";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/studentsignin.css";
 
 const StudentSignin = () => {
   const navigate = useNavigate();
-
+const { login } = useContext(AuthContext);
   const [form, setForm] = useState({
     email: "",
     password: "",
@@ -44,10 +45,7 @@ const StudentSignin = () => {
       }
 
       // ✅ Save token
-      localStorage.setItem("token", data.token);
-localStorage.setItem("role", "student");
-localStorage.setItem("userId", data.user.id);
-localStorage.setItem("userName", data.user.name);
+login(data.user, data.token);
 
       // ✅ Redirect
       navigate("/studentdashboard");
