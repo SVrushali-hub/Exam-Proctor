@@ -1,165 +1,307 @@
-/* =========================
-   PROFILE CARD
-========================= */
+/* PROFILE CARD */
+
 .profile-card {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
   max-width: 520px;
-  margin: 40px auto;
+  min-width: 0;
+  margin: 32px auto;
   background: #ffffff;
   padding: 32px;
   border-radius: 16px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
-/* =========================
-   PROFILE IMAGE
-========================= */
-.profile-pic-wrapper {
+/* PROFILE IMAGE */
+
+.profile-card .profile-pic-wrapper {
   display: flex;
-  flex-direction: column;   /* 👈 stack vertically */
-  align-items: center;      /* 👈 center everything */
+  flex-direction: column;
+  align-items: center;
   margin-bottom: 20px;
 }
 
-.profile-picture {
+.profile-card .profile-picture,
+.profile-card .profile-placeholder {
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  object-fit: cover;
   border: 4px solid #f1f1f1;
+  box-sizing: border-box;
 }
 
-/* Change photo button */
-.upload-btn {
-  margin-top: 10px;         /* 👈 space below image */
+.profile-card .profile-picture {
+  object-fit: cover;
+}
+
+.profile-card .profile-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f0fe;
+  color: #0d8abc;
+  font-size: 40px;
+  font-weight: 600;
+}
+
+.profile-card .upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  padding: 7px 12px;
+  min-height: 34px;
   font-size: 13px;
   color: #0d8abc;
   cursor: pointer;
   font-weight: 500;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
-.upload-btn:hover {
+.profile-card .upload-btn:hover {
   text-decoration: underline;
 }
 
-/* =========================
-   NAME & ROLE
-========================= */
+/* NAME AND ROLE */
+
 .profile-card h2 {
-  margin-top: 10px;
-  margin-bottom: 4px;
+  margin: 10px 0 4px;
   font-size: 22px;
+  overflow-wrap: anywhere;
 }
 
-.role {
+.profile-card .role {
   color: #777;
   font-size: 13px;
   margin-bottom: 24px;
   letter-spacing: 1px;
 }
 
-/* =========================
-   PROFILE INFO
-========================= */
-.profile-info {
+/* PROFILE INFORMATION */
+
+.profile-card .profile-info {
   text-align: left;
   margin-top: 20px;
+  min-width: 0;
 }
 
-.profile-info div {
+.profile-card .profile-info > div {
   margin-bottom: 14px;
   font-size: 15px;
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.profile-info strong {
-  min-width: 110px;
+.profile-card .profile-info strong {
+  flex: 0 0 110px;
   color: #333;
 }
 
-/* =========================
-   EDIT INPUTS
-========================= */
-.edit-input {
+/* EDIT INPUTS */
+
+.profile-card .edit-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   flex: 1;
+  min-height: 38px;
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: 16px;
   border-radius: 8px;
   border: 1px solid #ddd;
   outline: none;
   transition: border 0.2s ease;
 }
 
-.edit-input:focus {
+.profile-card .edit-input:focus {
   border-color: #0d8abc;
   background: #f9fcff;
 }
 
-/* =========================
-   ACTION BUTTONS
-========================= */
-.profile-actions {
-  margin-top: 30px;
+/* COMPACT ACTION BUTTONS */
+
+.profile-card .profile-actions {
+  margin-top: 24px;
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-/* Edit / Save */
-.edit-btn,
-.save-btn {
-  flex: 1;
-  padding: 10px;
-  border-radius: 10px;
+.profile-card .profile-actions button {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 36px;
+  padding: 8px 16px;
+  border-radius: 8px;
   border: none;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   font-weight: 600;
 }
 
-/* Edit */
-.edit-btn {
+.profile-card .edit-btn {
   background: #0d8abc;
   color: #fff;
 }
 
-.edit-btn:hover {
+.profile-card .edit-btn:hover {
   background: #0b79a6;
 }
 
-/* Save */
-.save-btn {
+.profile-card .save-btn {
   background: #28a745;
   color: #fff;
 }
 
-.save-btn:hover {
+.profile-card .save-btn:hover {
   background: #218838;
 }
 
-/* Logout */
-.logout-btn {
-  flex: 1;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid #ddd;
+.profile-card .profile-actions .logout-btn {
   background: #fff;
+  border: 1px solid #ddd;
   color: #444;
+}
+
+.profile-card .logout-btn:hover {
+  background: #d74545;
+  color: #fff;
+}
+
+.profile-card .cancel-btn {
+  background: #6b7280;
+  color: #fff;
+}
+
+.profile-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* LOADING AND ERROR */
+
+.profile-loading-text {
+  text-align: center;
+  margin: 40px auto;
+  padding: 16px;
+  font-size: 15px;
+}
+
+.profile-card .profile-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 12px 0;
   font-size: 14px;
+}
+
+/* TABLET */
+
+@media (max-width: 768px) {
+  .profile-card {
+    margin: 24px auto;
+    padding: 24px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .profile-card {
+    width: calc(100% - 20px);
+    margin: 16px auto;
+    padding: 18px;
+    border-radius: 12px;
+  }
+
+  .profile-card .profile-picture,
+  .profile-card .profile-placeholder {
+    width: 96px;
+    height: 96px;
+  }
+
+  .profile-card h2 {
+    font-size: 20px;
+  }
+
+  .profile-card .profile-info > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+
+  .profile-card .profile-info strong {
+    flex: none;
+    min-width: 0;
+  }
+
+  .profile-card .edit-input {
+    width: 100%;
+  }
+
+  .profile-card .profile-actions {
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .profile-card .profile-actions button {
+    padding: 8px 12px;
+  }
+}
+/* PROFILE FIELD TEXT */
+
+.profile-card .profile-info > div > span {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ACCESSIBLE PHOTO UPLOAD */
+
+.profile-card .upload-btn {
+  position: relative;
+  width: auto;
+}
+
+.profile-card .upload-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
   cursor: pointer;
 }
 
-.logout-btn:hover {
-  background: #d74545;
+.profile-card .upload-btn:focus-within {
+  outline: 2px solid #0d8abc;
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-/* =========================
-   LOADING TEXT
-========================= */
-.loading-text {
-  text-align: center;
-  margin-top: 80px;
-  font-size: 16px;
+.profile-card .upload-btn:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* MOBILE FIELD TEXT */
+
+@media (max-width: 480px) {
+  .profile-card .profile-info > div > span {
+    flex: none;
+    width: 100%;
+  }
 }

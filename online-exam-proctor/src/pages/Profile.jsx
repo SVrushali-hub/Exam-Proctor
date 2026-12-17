@@ -4,37 +4,65 @@ import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
 import "../styles/profile.css";
 
+async function readResponse(res) {
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(
+      data?.message || `Request failed (${res.status})`
+    );
+  }
+
+  if (!data) {
+    throw new Error("Invalid server response");
+  }
+
+  return data;
+}
+
 function Profile() {
   const [profile, setProfile] = useState(null);
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [error, setError] = useState("");
+  const [imageFailed, setImageFailed] = useState(false);
+
   const navigate = useNavigate();
 
-  /* ============================
-     FETCH PROFILE
-  ============================ */
+  /* FETCH PROFILE */
+
   useEffect(() => {
     const fetchProfile = async () => {
       const token = localStorage.getItem("token");
+
       if (!token) {
         navigate("/");
         return;
       }
 
       try {
-        const res = await fetch(`${API_URL}/api/profile/me`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        setError("");
 
-        const data = await res.json();
+        const res = await fetch(
+          `${API_URL}/api/profile/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await readResponse(res);
+
         setProfile(data);
         setFormData(data);
+        setImageFailed(false);
+
       } catch (err) {
-        console.error(err.message);
+        setError(err.message);
       } finally {
         setLoading(false);
       }
@@ -43,19 +71,35 @@ function Profile() {
     fetchProfile();
   }, [navigate]);
 
-  /* ============================
-     IMAGE UPLOAD
-  ============================ */
+  /* UPLOAD PROFILE PHOTO */
+
   const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files?.[0];
+
+    e.target.value = "";
+
+    if (!file || uploading || saving) return;
+
+    setError("");
+
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setError("Only JPG and PNG images are allowed.");
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Profile photo must be smaller than 2 MB.");
+      return;
+    }
 
     const token = localStorage.getItem("token");
+
     const form = new FormData();
     form.append("profilePic", file);
 
     try {
       setUploading(true);
+
       const res = await fetch(
         `${API_URL}/api/profile/upload-photo`,
         {
@@ -67,192 +111,347 @@ function Profile() {
         }
       );
 
-      const data = await res.json();
-      setProfile((prev) => ({ ...prev, profilePic: data.profilePic }));
+      const data = await readResponse(res);
+
+      setProfile((prev) => ({
+        ...prev,
+        profilePic: data.profilePic,
+      }));
+
+      setFormData((prev) => ({
+        ...prev,
+        profilePic: data.profilePic,
+      }));
+
+      setImageFailed(false);
+
     } catch (err) {
-      alert(err.message);
+      setError(err.message);
     } finally {
       setUploading(false);
     }
   };
 
-  /* ============================
-     INPUT CHANGE
-  ============================ */
+  /* INPUT CHANGE */
+
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
+
+  /* START EDITING */
+
+  const handleEdit = () => {
+    setFormData({ ...profile });
+    setError("");
+    setEditing(true);
+  };
+
+  /* CANCEL EDITING */
+
+  const handleCancel = () => {
+    setFormData({ ...profile });
+    setError("");
+    setEditing(false);
+  };
+
+  /* SAVE PROFILE */
 
   const handleSave = async () => {
-  const token = localStorage.getItem("token");
+    if (saving || uploading) return;
 
-  // 👇 REMOVE large fields before sending
-  const { profilePic, role, ...safeData } = formData;
+    setError("");
 
-  try {
-    const res = await fetch(
-      `${API_URL}/api/profile/update`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(safeData),
-      }
-    );
+    const safeData = {
+      name: String(formData.name ?? "").trim(),
+      email: String(formData.email ?? "").trim(),
+    };
 
-    const data = await res.json();
-    setProfile(data);
-    setEditing(false);
-  } catch (err) {
-    alert("Failed to update profile");
-  }
-};
+    if (profile.role === "student") {
+      safeData.rollNo = String(
+        formData.rollNo ?? ""
+      ).trim();
 
+      safeData.department = String(
+        formData.department ?? ""
+      ).trim();
+    }
 
-  /* ============================
-     LOGOUT
-  ============================ */
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    navigate("/");
+    if (profile.role === "teacher") {
+      safeData.employeeId = String(
+        formData.employeeId ?? ""
+      ).trim();
+
+      safeData.subject = String(
+        formData.subject ?? ""
+      ).trim();
+    }
+
+    if (Object.values(safeData).some((value) => !value)) {
+      setError("Please fill in all profile fields.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(safeData.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+
+    try {
+      setSaving(true);
+
+      const res = await fetch(
+        `${API_URL}/api/profile/update`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(safeData),
+        }
+      );
+
+      const data = await readResponse(res);
+
+      setProfile(data);
+      setFormData(data);
+      setEditing(false);
+
+      localStorage.setItem("userName", data.name);
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  if (loading) return <p className="loading-text">Loading profile...</p>;
+  /* LOGOUT */
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userName");
+
+    navigate("/", { replace: true });
+  };
+
+  /* LOADING STATE */
+
+  if (loading) {
+    return (
+      <DashboardLayout title="Profile">
+        <p className="profile-loading-text">
+          Loading profile...
+        </p>
+      </DashboardLayout>
+    );
+  }
+
+  /* ERROR STATE */
+
+  if (!profile) {
+    return (
+      <DashboardLayout title="Profile">
+        <div className="profile-card">
+          <p className="profile-error" role="alert">
+            {error || "Unable to load profile."}
+          </p>
+
+          <div className="profile-actions">
+            <button
+              className="edit-btn"
+              onClick={() => window.location.reload()}
+            >
+              Retry
+            </button>
+
+            <button
+              className="logout-btn"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  /* PROFILE INITIALS */
+
+  const initials =
+    profile.name
+      ?.trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word.charAt(0).toUpperCase())
+      .join("") || "U";
+
+  /* REUSABLE PROFILE FIELD */
+
+  const renderField = (label, name, type = "text") => (
+    <div>
+      <strong>{label}:</strong>
+
+      {editing ? (
+        <input
+          type={type}
+          name={name}
+          aria-label={label}
+          value={formData[name] ?? ""}
+          onChange={handleChange}
+          className="edit-input"
+          disabled={saving}
+        />
+      ) : (
+        <span>{profile[name] || "Not available"}</span>
+      )}
+    </div>
+  );
 
   return (
     <DashboardLayout title="Profile">
+
       <div className="profile-card">
-        {/* PROFILE IMAGE */}
+
+        {/* PROFILE PHOTO */}
+
         <div className="profile-pic-wrapper">
-          <img
-            src={profile.profilePic}
-            alt="Profile"
-            className="profile-picture"
-          />
+
+          {profile.profilePic && !imageFailed ? (
+            <img
+              src={profile.profilePic}
+              alt="Profile"
+              className="profile-picture"
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <div
+              className="profile-placeholder"
+              aria-label="Profile initials"
+            >
+              {initials}
+            </div>
+          )}
 
           <label className="upload-btn">
             {uploading ? "Uploading..." : "Change Photo"}
-            <input type="file" hidden onChange={handleImageUpload} />
+
+            <input
+              type="file"
+              accept="image/jpeg,image/png"
+              onChange={handleImageUpload}
+              disabled={uploading || saving}
+              aria-label="Change profile photo"
+            />
           </label>
+
         </div>
 
         {/* NAME */}
+
         {editing ? (
           <input
             name="name"
-            value={formData.name}
+            aria-label="Full name"
+            value={formData.name ?? ""}
             onChange={handleChange}
             className="edit-input"
+            disabled={saving}
           />
         ) : (
           <h2>{profile.name}</h2>
         )}
 
-        <p className="role">{profile.role.toUpperCase()}</p>
+        <p className="role">
+          {profile.role?.toUpperCase()}
+        </p>
 
-        {/* INFO */}
+        {/* ERROR MESSAGE */}
+
+        {error && (
+          <p className="profile-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {/* PROFILE INFORMATION */}
+
         <div className="profile-info">
-          <div>
-            <strong>Email:</strong>{" "}
-            {editing ? (
-              <input
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="edit-input"
-              />
-            ) : (
-              profile.email
-            )}
-          </div>
+
+          {renderField("Email", "email", "email")}
 
           {profile.role === "student" && (
             <>
-              <div>
-                <strong>Roll No:</strong>{" "}
-                {editing ? (
-                  <input
-                    name="rollNo"
-                    value={formData.rollNo}
-                    onChange={handleChange}
-                    className="edit-input"
-                  />
-                ) : (
-                  profile.rollNo
-                )}
-              </div>
-
-              <div>
-                <strong>Department:</strong>{" "}
-                {editing ? (
-                  <input
-                    name="department"
-                    value={formData.department}
-                    onChange={handleChange}
-                    className="edit-input"
-                  />
-                ) : (
-                  profile.department
-                )}
-              </div>
+              {renderField("Roll No", "rollNo")}
+              {renderField("Department", "department")}
             </>
           )}
 
           {profile.role === "teacher" && (
             <>
-              <div>
-                <strong>Employee ID:</strong>{" "}
-                {editing ? (
-                  <input
-                    name="employeeId"
-                    value={formData.employeeId}
-                    onChange={handleChange}
-                    className="edit-input"
-                  />
-                ) : (
-                  profile.employeeId
-                )}
-              </div>
-
-              <div>
-                <strong>Subject:</strong>{" "}
-                {editing ? (
-                  <input
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    className="edit-input"
-                  />
-                ) : (
-                  profile.subject
-                )}
-              </div>
+              {renderField("Employee ID", "employeeId")}
+              {renderField("Subject", "subject")}
             </>
           )}
+
         </div>
 
         {/* ACTION BUTTONS */}
+
         <div className="profile-actions">
+
           {editing ? (
-            <button onClick={handleSave} className="save-btn">
-              Save
-            </button>
+            <>
+              <button
+                onClick={handleSave}
+                className="save-btn"
+                disabled={saving || uploading}
+              >
+                {saving ? "Saving..." : "Save"}
+              </button>
+
+              <button
+                onClick={handleCancel}
+                className="cancel-btn"
+                disabled={saving}
+              >
+                Cancel
+              </button>
+            </>
           ) : (
-            <button onClick={() => setEditing(true)} className="edit-btn">
+            <button
+              onClick={handleEdit}
+              className="edit-btn"
+              disabled={uploading}
+            >
               Edit Profile
             </button>
           )}
 
-          <button onClick={handleLogout} className="logout-btn">
+          <button
+            onClick={handleLogout}
+            className="logout-btn"
+            disabled={saving || uploading}
+          >
             Logout
           </button>
+
         </div>
+
       </div>
+
     </DashboardLayout>
   );
 }
 
 export default Profile;
-
