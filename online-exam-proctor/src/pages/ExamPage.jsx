@@ -25,11 +25,14 @@ function ExamPage() {
   useEffect(() => {
     const fetchExam = async () => {
       try {
-        const studentId = localStorage.getItem("userId");
-
         const res = await fetch(
-          `${API_URL}/api/exams/exam/${id}?studentId=${studentId}`
-        );
+  `${API_URL}/api/exams/exam/${id}`,
+  {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+  }
+);
 
         if (!res.ok) {
           const error = await res.json();
@@ -327,17 +330,17 @@ canvas.parentElement.style.aspectRatio = `${width} / ${height}`;
 
     try {
       const res = await fetch(`${API_URL}/api/exams/submit`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          examId: id,
-          studentId: localStorage.getItem("userId"),
-          answers,
-          violations,
-        }),
-      });
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
+  },
+  body: JSON.stringify({
+    examId: id,
+    answers,
+    violations,
+  }),
+});
 
       const data = await res.json();
 
@@ -346,12 +349,18 @@ canvas.parentElement.style.aspectRatio = `${width} / ${height}`;
         navigate("/studentdashboard");
         return;
       }
-
+if (!res.ok) {
+  throw new Error(
+    data.message || "Failed to submit exam"
+  );
+}
       alert(`Exam submitted! Score: ${data.totalScore}`);
       navigate("/studentdashboard");
     } catch (err) {
-      console.log("Submit error:", err);
-      alert("Submission failed");
+      console.error("Submit error:", err.message);
+setSubmitted(false);
+alert(err.message || "Submission failed");
+return;
     }
 
     if (document.fullscreenElement) {

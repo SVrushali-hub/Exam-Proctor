@@ -10,7 +10,34 @@ const { protect } = require("../middleware/authMiddleware");
 const { markViolationsSubmitted } = require("../controllers/violationController");
 const Class = require("../models/Class");
 const PASS_PERCENTAGE = 40;
+async function hasClassAccess(classCode, user) {
+  if (!user?.id) return false;
 
+  if (user.role === "teacher") {
+    return Boolean(
+      await Class.exists({
+        code: classCode,
+        teacher: user.id,
+      })
+    );
+  }
+
+  if (user.role === "student") {
+    return Boolean(
+      await Class.exists({
+        code: classCode,
+        students: user.id,
+      })
+    );
+  }
+
+  return false;
+}
+
+function isValidId(id) {
+  return typeof id === "string" &&
+    /^[a-fA-F0-9]{24}$/.test(id);
+}
 function calculateResultStatus(score, totalMarks) {
   if (totalMarks <= 0) return "pending";
 
@@ -215,198 +242,338 @@ for (let i = 0; i < questions.length; i++) {
 /* =============================
    Get Exams For Class
 ============================= */
-
-router.get("/class/:classCode", async (req, res) => {
-
+router.get("/class/:classCode", protect, async (req, res) => {
   try {
+    const { classCode } = req.params;
 
-    const exams = await Exam.find({
-      classCode: req.params.classCode
-    });
+    const allowed = await hasClassAccess(
+      classCode,
+      req.user
+    );
 
-    res.json(exams);
+    if (!allowed) {
+      return res.status(403).json({
+        message: "You are not authorized to access this classroom",
+      });
+    }
+
+    const exams = await Exam.find({ classCode })
+      .select("title classCode type duration createdAt maxAttempts")
+      .sort({ createdAt: -1 });
+
+    return res.json(exams);
 
   } catch (error) {
+    console.error("Fetch exams error:", error.message);
 
-    res.status(500).json({ message: error.message });
-
+    return res.status(500).json({
+      message: "Failed to fetch exams",
+    });
   }
-
 });
-
 
 /* =============================
    Teacher Preview
 ============================= */
 
-router.get("/:id", async (req, res) => {
-
+router.get("/:id", protect, async (req, res) => {
   try {
+    if (req.user.role !== "teacher") {
+      return res.status(403).json({
+        message: "Only teachers can preview exam papers",
+      });
+    }
+
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid exam ID",
+      });
+    }
 
     const exam = await Exam.findById(req.params.id);
 
     if (!exam) {
       return res.status(404).json({
-        message: "Exam not found"
+        message: "Exam not found",
       });
     }
 
-    res.json(exam);
+    const allowed = await hasClassAccess(
+      exam.classCode,
+      req.user
+    );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message: "You are not authorized to preview this exam",
+      });
+    }
+
+    return res.json(exam);
 
   } catch (error) {
+    console.error("Exam preview error:", error.message);
 
-    res.status(500).json({ message: error.message });
-
+    return res.status(500).json({
+      message: "Failed to fetch exam",
+    });
   }
-
 });
-
 
 /* =============================
    Student Attempt
 ============================= */
-router.get("/exam/:id", async (req, res) => {
-
+router.get("/exam/:id", protect, async (req, res) => {
   try {
-
-    const { studentId } = req.query;
-
-    if (!studentId) {
-      return res.status(400).json({
-        message: "Student ID required"
+    if (req.user.role !== "student") {
+      return res.status(403).json({
+        message: "Only students can attempt exams",
       });
     }
 
-    // ✅ CHECK IF ALREADY ATTEMPTED
+    const examId = req.params.id;
+    const studentId = req.user.id;
+
+    if (!isValidId(examId)) {
+      return res.status(400).json({
+        message: "Invalid exam ID",
+      });
+    }
+
+    const exam = await Exam.findById(examId)
+      .select("-questions.correctAnswer");
+
+    if (!exam) {
+      return res.status(404).json({
+        message: "Exam not found",
+      });
+    }
+
+    const allowed = await hasClassAccess(
+      exam.classCode,
+      req.user
+    );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message: "You are not enrolled in this classroom",
+      });
+    }
+
     const existingAttempt = await ExamAttempt.findOne({
-      examId: req.params.id,
-      studentId
-    });
+      examId,
+      studentId,
+    }).select("_id");
 
     if (existingAttempt) {
       return res.status(403).json({
         message: "You have already attempted this exam",
-        attemptId: existingAttempt._id
+        attemptId: existingAttempt._id,
       });
     }
 
-    const exam = await Exam.findById(req.params.id);
-
-    if (!exam) {
-      return res.status(404).json({
-        message: "Exam not found"
-      });
-    }
-
-    res.json(exam);
+    return res.json(exam);
 
   } catch (error) {
+    console.error("Student exam error:", error.message);
 
-    res.status(500).json({
-      message: error.message
+    return res.status(500).json({
+      message: "Unable to load examination",
     });
-
   }
-
 });
-
 
 /* =============================
    Submit Exam
 ============================= */
-router.post("/submit", async (req, res) => {
-
+router.post("/submit", protect, async (req, res) => {
   try {
+    if (req.user.role !== "student") {
+      return res.status(403).json({
+        message: "Only students can submit exams",
+      });
+    }
 
-    const { examId, studentId, answers, violations } = req.body;
-
-    // ✅ CHECK IF ALREADY ATTEMPTED
-    const existingAttempt = await ExamAttempt.findOne({
+    const {
       examId,
-      studentId
-    });
+      answers = {},
+      violations = 0,
+    } = req.body || {};
 
-    if (existingAttempt) {
+    const studentId = req.user.id;
+
+    if (!isValidId(examId)) {
       return res.status(400).json({
-        message: "You have already attempted this exam",
-        attemptId: existingAttempt._id
+        message: "Invalid exam ID",
+      });
+    }
+
+    if (
+      !answers ||
+      typeof answers !== "object" ||
+      Array.isArray(answers)
+    ) {
+      return res.status(400).json({
+        message: "Invalid answer data",
+      });
+    }
+
+    if (
+      !Number.isSafeInteger(violations) ||
+      violations < 0
+    ) {
+      return res.status(400).json({
+        message: "Invalid violation count",
       });
     }
 
     const exam = await Exam.findById(examId);
 
-    let marksGiven = {};
+    if (!exam) {
+      return res.status(404).json({
+        message: "Exam not found",
+      });
+    }
+
+    const allowed = await hasClassAccess(
+      exam.classCode,
+      req.user
+    );
+
+    if (!allowed) {
+      return res.status(403).json({
+        message: "You are not enrolled in this classroom",
+      });
+    }
+
+    const existingAttempt = await ExamAttempt.findOne({
+      examId,
+      studentId,
+    }).select("_id");
+
+    if (existingAttempt) {
+      return res.status(409).json({
+        message: "You have already attempted this exam",
+        attemptId: existingAttempt._id,
+      });
+    }
+
+    const normalizedAnswers = {};
+    const marksGiven = {};
+
     let totalScore = 0;
 
-    if (exam.type === "quiz") {
+    /* VALIDATE ANSWERS */
 
-      exam.questions.forEach((q, index) => {
+    for (const key of Object.keys(answers)) {
+      if (
+        !/^(0|[1-9]\d*)$/.test(key) ||
+        Number(key) >= exam.questions.length
+      ) {
+        return res.status(400).json({
+          message: "Invalid question index",
+        });
+      }
 
-        const correct = Number(q.correctAnswer);
-        const studentAnswer = answers[index] !== undefined
-          ? Number(answers[index])
-          : null;
+      const question = exam.questions[Number(key)];
+      const answer = answers[key];
 
-        // ✅ Validate answer
+      if (exam.type === "quiz") {
         if (
-          studentAnswer !== null &&
-          studentAnswer >= 0 &&
-          studentAnswer < (q.options?.length || 0)
+          !Number.isInteger(answer) ||
+          answer < 0 ||
+          answer >= question.options.length
         ) {
-
-          if (studentAnswer === correct) {
-            marksGiven[index] = Number(q.marks || 0);
-            totalScore += Number(q.marks || 0);
-          } else {
-            marksGiven[index] = 0;
-          }
-
-        } else {
-          // ❌ unanswered or invalid
-          marksGiven[index] = 0;
+          return res.status(400).json({
+            message: `Invalid answer for Question ${Number(key) + 1}`,
+          });
         }
 
-      });
+        normalizedAnswers[key] = answer;
 
+      } else {
+        if (typeof answer !== "string") {
+          return res.status(400).json({
+            message: `Invalid answer for Question ${Number(key) + 1}`,
+          });
+        }
+
+        normalizedAnswers[key] = answer;
+      }
+    }
+
+    /* AUTOMATIC QUIZ GRADING */
+
+    if (exam.type === "quiz") {
+      exam.questions.forEach((question, index) => {
+        const answer = normalizedAnswers[index];
+
+        const isCorrect =
+          Number.isInteger(answer) &&
+          Number.isInteger(question.correctAnswer) &&
+          answer === question.correctAnswer;
+
+        const awardedMarks = isCorrect
+          ? Number(question.marks || 0)
+          : 0;
+
+        marksGiven[index] = awardedMarks;
+        totalScore += awardedMarks;
+      });
     }
 
     const totalMarks = exam.questions.reduce(
-      (sum, q) => sum + Number(q.marks || 0),
+      (sum, question) =>
+        sum + Number(question.marks || 0),
       0
     );
+
+    /* SAVE ATTEMPT */
 
     const attempt = new ExamAttempt({
       examId,
       studentId,
-      answers,
+      answers: normalizedAnswers,
       violations,
       marksGiven,
       totalScore,
       resultStatus:
         exam.type === "quiz"
           ? calculateResultStatus(totalScore, totalMarks)
-          : "pending"
+          : "pending",
     });
 
     await attempt.save();
-    await markViolationsSubmitted(examId, studentId);
 
-    res.json({
+    try {
+      await markViolationsSubmitted(examId, studentId);
+    } catch (error) {
+      console.error(
+        "Violation synchronization failed:",
+        error.message
+      );
+    }
+
+    return res.json({
       message: "Exam submitted",
       totalScore,
-      attemptId: attempt._id
+      attemptId: attempt._id,
     });
 
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "You have already attempted this exam",
+      });
+    }
 
-    res.status(500).json({
-      message: error.message
+    console.error("Exam submission error:", error.message);
+
+    return res.status(500).json({
+      message: "Failed to submit exam",
     });
-
   }
-
 });
-
 /* =============================
    GET EXAM RESULTS
 ============================= */

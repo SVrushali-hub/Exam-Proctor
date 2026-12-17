@@ -20,26 +20,33 @@ useEffect(() => {
     fetchExams();
   }
 }, [code]);
+const fetchExams = async () => {
+  try {
+    const res = await fetch(
+      `${API_URL}/api/exams/class/${code}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
 
-  const fetchExams = async () => {
+    const data = await res.json();
 
-    try {
-
-      const res = await fetch(
-        `${API_URL}/api/exams/class/${code}`
+    if (!res.ok) {
+      throw new Error(
+        data.message || "Failed to fetch exams"
       );
-
-      const data = await res.json();
-
-      setExams(data);
-
-    } catch (err) {
-
-      console.log("Error fetching exams:", err);
-
     }
 
-  };
+    setExams(Array.isArray(data) ? data : []);
+
+  } catch (err) {
+    console.error("Error fetching exams:", err.message);
+    setExams([]);
+    alert(err.message);
+  }
+};
 
   return (
 
