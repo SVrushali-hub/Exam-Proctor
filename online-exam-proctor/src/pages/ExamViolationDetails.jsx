@@ -93,7 +93,26 @@ function ExamViolationDetails() {
 
             <div className="info">
               <p>🕒 {new Date(log.submittedAt || log.timestamp || log.createdAt).toLocaleString()}</p>
-              <p>👤 {log.studentName || "Student"}</p>
+              {/* <p>👤 {log.studentName || "Student"}</p> */}
+              <p>
+  👤 <strong>Student:</strong>{" "}
+  {log.studentId?.name || "Unknown student"}
+</p>
+
+<p>
+  📧 <strong>Email:</strong>{" "}
+  {log.studentId?.email || "Not available"}
+</p>
+
+<p>
+  <strong>Roll No:</strong>{" "}
+  {log.studentId?.rollNo ?? "Not available"}
+</p>
+
+<p>
+  <strong>Department:</strong>{" "}
+  {log.studentId?.department || "Not available"}
+</p>
               <p>👥 Faces: {log.num_faces || 0}</p>
               <p>🏷 {log.type || "None"}</p>
               <p>Status: {log.status}</p>

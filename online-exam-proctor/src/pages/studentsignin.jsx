@@ -45,8 +45,9 @@ const StudentSignin = () => {
 
       // ✅ Save token
       localStorage.setItem("token", data.token);
-      localStorage.setItem("role", "student");
-      localStorage.setItem("userId", data.user.id); 
+localStorage.setItem("role", "student");
+localStorage.setItem("userId", data.user.id);
+localStorage.setItem("userName", data.user.name);
 
       // ✅ Redirect
       navigate("/studentdashboard");

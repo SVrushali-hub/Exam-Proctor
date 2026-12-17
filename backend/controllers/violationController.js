@@ -49,6 +49,24 @@ const ExamAttempt = require("../models/ExamAttempt");
 //   }
 // };
 
+// exports.getViolationsByExam = async (req, res) => {
+//   try {
+//     const { examId } = req.params;
+
+//     const violations = await Violation.find({
+//       examId,
+//       isSubmitted: true,
+//     }).sort({ createdAt: -1 });
+
+//     res.status(200).json(violations);
+//   } catch (error) {
+//     console.error("getViolationsByExam error:", error);
+//     res.status(500).json({
+//       message: "Failed to fetch violations",
+//       error: error.message,
+//     });
+//   }
+// };
 exports.getViolationsByExam = async (req, res) => {
   try {
     const { examId } = req.params;
@@ -56,18 +74,21 @@ exports.getViolationsByExam = async (req, res) => {
     const violations = await Violation.find({
       examId,
       isSubmitted: true,
-    }).sort({ createdAt: -1 });
+    })
+      .populate("studentId", "name email rollNo department")
+      .sort({ createdAt: -1 });
 
     res.status(200).json(violations);
+
   } catch (error) {
     console.error("getViolationsByExam error:", error);
+
     res.status(500).json({
       message: "Failed to fetch violations",
       error: error.message,
     });
   }
 };
-
 // exports.getViolationsByStudent = async (req, res) => {
 //   try {
 //     const { studentId } = req.params;

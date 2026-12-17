@@ -208,21 +208,38 @@ function ExamPage() {
 
       const image = screenshot.split(",")[1];
 
-      const res = await fetch(`${API_URL}/api/proctor/frame`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          examId: id,
-          image,
-          studentId: localStorage.getItem("userId"),
-          studentName: localStorage.getItem("userName") || "Student",
-        }),
-      });
+      // const res = await fetch(`${API_URL}/api/proctor/frame`, {
+      //   method: "POST",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      //   body: JSON.stringify({
+      //     examId: id,
+      //     image,
+      //     studentId: localStorage.getItem("userId"),
+      //     studentName: localStorage.getItem("userName") || "Student",
+      //   }),
+      // });
 
-      const data = await res.json();
+      // const data = await res.json();
+const res = await fetch(`${API_URL}/api/proctor/frame`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
+  },
+  body: JSON.stringify({
+    examId: id,
+    image,
+  }),
+});
 
+if (!res.ok) {
+  console.error("Proctoring request failed:", res.status);
+  return;
+}
+
+const data = await res.json();
       const canvas = canvasRef.current;
       const video = webcamRef.current.video;
 

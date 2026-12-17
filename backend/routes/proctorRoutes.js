@@ -2,11 +2,32 @@ const express = require("express");
 const router = express.Router();
 const axios = require("axios");
 const Violation = require("../models/Violation");
-
-router.post("/frame", async (req, res) => {
+const Student = require("../models/Student");
+const { protect } = require("../middleware/authMiddleware");
+// router.post("/frame", async (req, res) => {
+//   try {
+//     const { examId, image, studentId, studentName } = req.body;
+router.post("/frame", protect, async (req, res) => {
   try {
-    const { examId, image, studentId, studentName } = req.body;
+    if (req.user.role !== "student") {
+      return res.status(403).json({
+        message: "Only students can submit exam frames"
+      });
+    }
 
+    const { examId, image } = req.body;
+
+    const student = await Student.findById(req.user.id)
+      .select("_id name");
+
+    if (!student) {
+      return res.status(404).json({
+        message: "Student not found"
+      });
+    }
+
+    const studentId = student._id;
+    const studentName = student.name;
     console.log("Frame received for exam:", examId);
 
     // const ml = await axios.post("http://localhost:8000/detect", { image });
