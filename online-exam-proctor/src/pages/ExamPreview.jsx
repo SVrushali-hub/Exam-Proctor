@@ -1,18 +1,22 @@
 ﻿import { API_URL } from "../config";
-import { useEffect, useState } from "react";
+
 import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useState, useRef } from "react";
 import "../styles/exam.css";
-import { jsPDF } from "jspdf";
+// import { jsPDF } from "jspdf";
 import MathText from "../components/MathText";
-import html2canvas from "html2canvas";
+// import html2canvas from "html2canvas";
 import renderMathInElement from "katex/contrib/auto-render";
 function ExamPreview() {
 
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [exam, setExam] = useState(null);
-  const [loading, setLoading] = useState(true);
+const [exam, setExam] = useState(null);
+const [loading, setLoading] = useState(true);
+
+const [downloading, setDownloading] = useState(false);
+const downloadingRef = useRef(false);
 
   useEffect(() => {
 
@@ -61,9 +65,22 @@ function ExamPreview() {
     exam.questions?.reduce((sum, q) => sum + (q.marks || 0), 0) || 0;
 
 
-  const downloadPDF = async () => {
-    try {
-      const doc = new jsPDF({
+const downloadPDF = async () => {
+  if (downloadingRef.current) return;
+
+  downloadingRef.current = true;
+  setDownloading(true);
+
+  try {
+    const [
+      { jsPDF },
+      { default: html2canvas },
+    ] = await Promise.all([
+      import("jspdf"),
+      import("html2canvas"),
+    ]);
+
+    const doc = new jsPDF({
         orientation: "portrait",
         unit: "mm",
         format: "a4",
@@ -578,10 +595,13 @@ const drawMathBlock = (block, spacing = 3) => {
       doc.save(`${safeTitle}.pdf`);
 
     } catch (error) {
-      console.error("PDF generation failed:", error);
-      alert("Unable to download question paper.");
-    }
-  };
+  console.error("PDF generation failed:", error);
+  alert("Unable to download question paper.");
+} finally {
+  downloadingRef.current = false;
+  setDownloading(false);
+}
+};
   return (
 
     <div className="paper-container">
@@ -605,11 +625,14 @@ const drawMathBlock = (block, spacing = 3) => {
 
       )}
       <button
-        className="download-btn"
-        onClick={downloadPDF}
-      >
-        Download Question Paper
-      </button>
+  className="download-btn"
+  onClick={downloadPDF}
+  disabled={downloading}
+>
+  {downloading
+    ? "Generating PDF..."
+    : "Download Question Paper"}
+</button>
 
       {/* EXAM TITLE */}
 
